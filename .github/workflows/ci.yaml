@@ -51,7 +51,7 @@ jobs:
         run: npx dclint -r .
       - name: shfmt
         if: ${{ !cancelled() }}
-        uses: docker://mvdan/shfmt:v3.14.1@sha256:8c06884a35683d8763fba6c0d9484d11a61a96da65f8d497d6f625825a6043f2
+        uses: docker://mvdan/shfmt:v3.15.0@sha256:4c931dbe323812524e4ca7bd8d845eca0733067ad89123d518d2a4aa5c886a25
         with:
           args: -d hosts
 
