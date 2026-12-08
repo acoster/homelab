@@ -17,8 +17,9 @@ name: gotosocial
 #     --username alex --email ... --password '...'
 #   docker exec -it gotosocial /gotosocial/gotosocial admin account promote --username alex
 #
-# Back up storage/ (sqlite.db holds every account's private keys; losing it
-# loses the identities). There is no restic on cloudy yet.
+# sqlite.db holds every account's private keys; losing it loses the
+# identities. cloudy's autorestic/backups.sh copies it with `sqlite3 .backup`
+# (restic skips *.db), and the rest of storage/ goes to restic as is.
 
 services:
   gotosocial:
