@@ -41,7 +41,11 @@ done
 
 echo "Exporting paperless DB"
 cd ${REPO_DIR}/hosts/datengrab/paperless
-sops exec-env secrets.enc.env 'docker compose exec db mariadb-dump -u paperless -ppaperless  paperless' > ${OUTPUT_ROOT}/paperless.sql
+# The password comes from the stack's secrets (sops exec-env runs the command in
+# a shell with them exported), not from the db container's environment, which
+# keeps the old value until the container is recreated. -T: no TTY, so cron
+# can't turn the dump's line endings into \r\n.
+sops exec-env secrets.enc.env 'docker compose exec -T db mariadb-dump --single-transaction -u paperless -p"${MARIADB_PASSWORD:?}" paperless' > ${OUTPUT_ROOT}/paperless.sql
 
 echo "Running autorestic"
 cd ${REPO_DIR}/hosts/datengrab/autorestic
