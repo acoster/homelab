@@ -31,6 +31,7 @@ services:
       - ${DOCKER_DATA_DIR}/transmission:/backup_source/transmission:ro
     environment:
       AUTORESTIC_RSYNCNET_RESTIC_PASSWORD:
+      AUTORESTIC_HETZNER_RESTIC_PASSWORD:
       HC_PING_URL:
     env_file:
       - ./.env
