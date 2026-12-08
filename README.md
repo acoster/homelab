@@ -1,6 +1,6 @@
 # homelab
 
-Four machines, about sixty containers, one person, and a Git repository that
+Five machines, about sixty containers, one person, and a Git repository that
 claims to be in charge of all of it. This is the configuration for my homelab.
 
 It started as "I'll just run one container on the NAS". It is now a
@@ -19,6 +19,7 @@ I should know better. That is not a defence.
 | `framboesa` | Another Raspberry Pi | Second DNS, so that one Pi dying is merely an annoyance                     |
 | `datengrab` | A Synology NAS       | Media, paperless, and everything that needs more disk than sense            |
 | `cloudy`    | A VPS                | VPN exit node, and GoToSocial so the family can post from somewhere else    |
+| `wolke`     | Another VPS          | Stuff                                                                       |
 
 Every host runs [doco-cd](https://github.com/kimdre/doco-cd), which polls `main`
 every 30 minutes and deploys whatever it finds. That is GitOps: I push a typo

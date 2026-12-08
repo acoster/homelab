@@ -11,6 +11,7 @@ page when an address changes.
 | framboesa | 192.168.1.39  |
 | datengrab | 192.168.1.14  |
 | cloudy    | VPS           |
+| wolke     | VPS           |
 
 This is each host's `HOST_IP`. Published ports are bound to this address only,
 so a service on a host does not answer on the host's other addresses (for

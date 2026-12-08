@@ -1,0 +1,20 @@
+name: doco-cd
+
+services:
+  apprise:
+    extends:
+      file: ../../../common/compose.doco-cd.yaml
+      service: apprise
+
+  doco-cd:
+    x-auth: api-key # webhook secret
+    extends:
+      file: ../../../common/compose.doco-cd.yaml
+      service: doco-cd
+    # Polling only for now: no published port or Traefik router for the webhook.
+    environment:
+      POLL_CONFIG: |
+        - url: https://github.com/acoster/homelab.git
+          reference: main
+          interval: 1800
+          target: wolke

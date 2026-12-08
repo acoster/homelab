@@ -98,3 +98,10 @@ stack's encrypted secrets.
 | monitoring | victorialogs | `victoriametrics/victoria-logs` | `vlogs.h.coster.ch` |
 | monitoring | victoriametrics | `victoriametrics/victoria-metrics` | `vm.h.coster.ch` |
 
+## wolke
+
+| Stack | Service | Image | Hostnames |
+| ----- | ------- | ----- | --------- |
+| doco-cd | apprise | `caronc/apprise` |  |
+| doco-cd | doco-cd | `ghcr.io/kimdre/doco-cd` |  |
+
