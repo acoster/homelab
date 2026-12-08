@@ -4,6 +4,7 @@ keys:
   - &datengrab_key age1t2yvqflyxyw7s23kqqqavy80zdvsu8njyu5af4pwp6yf3qej6a7qkclug0
   - &framboesa_key age1mv0qhert89pqgauk0z6mh5gwe3t9llms0ghzzpk3a2mj0hwawp2qpags49
   - &raspberry_key age1705z0tfpmrejlgq4h9j0cnymxvljm6gj9g7ujrx5k2e5wv6q6cgsgz6q2d
+  - &wolke_key age1qx66uswm29q9c8x6z7uwll0ch3zapn8033grpa0nk6rqg0p6597sfyf0wy
 
 creation_rules:
   - path_regex: ^hosts/cloudy/.*\.(enc\.env|env\.sops)$
@@ -25,3 +26,8 @@ creation_rules:
     age:
       - *admin_key
       - *raspberry_key
+  - path_regex: ^hosts/wolke/.*\.(enc\.env|env\.sops)$
+    age:
+      - *admin_key
+      - *raspberry_key
+      - *wolke_key
