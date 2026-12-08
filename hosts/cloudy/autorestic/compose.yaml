@@ -23,6 +23,7 @@ services:
       - /var/spool/cron/crontabs/:/backup_source/host/var/spool/cron/crontabs/:ro
     environment:
       AUTORESTIC_RSYNCNET_RESTIC_PASSWORD:
+      AUTORESTIC_HETZNER_RESTIC_PASSWORD:
       HC_PING_URL:
     env_file:
       - ./.env

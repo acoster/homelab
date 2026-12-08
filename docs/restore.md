@@ -50,11 +50,12 @@ Everything else depends on these. Check that you have an offline copy of each.
 
 ## 3. Where the backups are
 
-| Host      | Repositories                                                       | Nightly run (cron in `autorestic.yml`) |
-| --------- | ------------------------------------------------------------------ | -------------------------------------- |
-| framboesa | `rsyncnet:framboesa-backup`, `datengrab:pi_backups/framboesa`      | 01:00                                  |
-| raspberry | `rsyncnet:raspberry-backup`, `datengrab:pi_backups/raspberry`      | 03:00                                  |
-| datengrab | `rsyncnet:datengrab-backup` only (one offsite copy, no second one) | 05:00                                  |
+| Host      | Repositories                                                  | Nightly run (cron in `autorestic.yml`) |
+| --------- | ------------------------------------------------------------- | -------------------------------------- |
+| framboesa | `rsyncnet:framboesa-backup`, `datengrab:pi_backups/framboesa` | 01:00                                  |
+| raspberry | `rsyncnet:raspberry-backup`, `datengrab:pi_backups/raspberry` | 03:00                                  |
+| datengrab | `rsyncnet:datengrab-backup`, `hetzner:datengrab-backup`       | 05:00                                  |
+| cloudy    | `rsyncnet:cloudy-backup`, `hetzner:cloudy-backup`             | 03:00                                  |
 
 Retention: 7 daily, 4 weekly, 6 monthly. Each run first exports database dumps
 (section 6), then runs autorestic. Weekly `check.sh` runs verify repository
