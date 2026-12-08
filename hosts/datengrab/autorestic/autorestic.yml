@@ -14,6 +14,7 @@ locations:
       - /backup_source
     to:
       - rsyncnet
+      - hetzner
     hooks:
       before:
         - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}/start"'
