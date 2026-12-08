@@ -1,0 +1,12 @@
+# vmauth sits in front of VictoriaLogs on the published port (HOST_IP:9428).
+# The only thing it lets through is log ingestion (/insert/...) for the
+# "alloy" user, which every host's alloy uses. Queries are refused here: read
+# logs through Grafana, or vlogs.h.coster.ch (behind authentik).
+# vmauth replaces %{VAR} with the variable from its environment (compose.yaml).
+users:
+  - username: alloy
+    password: "%{VLOGS_INSERT_PASSWORD}"
+    url_map:
+      - src_paths:
+          - "/insert/.*"
+        url_prefix: http://victorialogs:9428

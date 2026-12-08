@@ -97,6 +97,7 @@ stack's encrypted secrets.
 | monitoring | smartctl-exporter | `prometheuscommunity/smartctl-exporter` |  |
 | monitoring | victorialogs | `victoriametrics/victoria-logs` | `vlogs.h.coster.ch` |
 | monitoring | victoriametrics | `victoriametrics/victoria-metrics` | `vm.h.coster.ch` |
+| monitoring | vmauth | `victoriametrics/vmauth` |  |
 
 ## wolke
 

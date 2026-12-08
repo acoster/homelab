@@ -143,7 +143,6 @@ services:
     restart: unless-stopped
     ports:
       - '${HOST_IP:?}:514:514/tcp'
-      - '${HOST_IP:?}:9428:9428/tcp'
     volumes:
       - ${DOCKER_DATA_DIR}/vlogs-data:/victoria-logs-data
     networks:
@@ -156,9 +155,6 @@ services:
       traefik.http.routers.vlogs.entrypoints: https
       traefik.http.routers.vlogs.middlewares: middlewares-authentik@file
       traefik.http.routers.vlogs.service: vlogs-svc
-      traefik.http.routers.vlogs-local.rule: Host(`vlogs.${DOMAIN}`) && ClientIP(`192.168.1.0/24`) && !ClientIP(`192.168.1.1`)
-      traefik.http.routers.vlogs-local.entrypoints: https
-      traefik.http.routers.vlogs-local.service: vlogs-svc
       traefik.http.services.vlogs-svc.loadbalancer.server.port: '9428'
       traefik.docker.network: servers
     command:
@@ -166,6 +162,27 @@ services:
       - '-retentionPeriod=14d'
       - '-retention.maxDiskSpaceUsageBytes=50GiB'
       - '-syslog.listenAddr.tcp=:514'
+
+  # The only way into VictoriaLogs from other hosts: write-only, with a password
+  # (see vmauth.yml). Published where VictoriaLogs used to be, so alloy on
+  # framboesa and datengrab keeps the same address.
+  vmauth:
+    x-auth: api-key # basic auth for log ingestion only
+    container_name: vmauth
+    image: victoriametrics/vmauth:v1.157.0@sha256:f2691155bd12c39153ec26439e5d1b145f3bedc326d6b4c72965b06220f1c092
+    restart: unless-stopped
+    depends_on:
+      - victorialogs
+    ports:
+      - '${HOST_IP:?}:9428:8427/tcp'
+    volumes:
+      - ./vmauth.yml:/etc/vmauth/vmauth.yml:ro
+    environment:
+      VLOGS_INSERT_PASSWORD: ${VLOGS_INSERT_PASSWORD}
+    networks:
+      servers:
+    command:
+      - '-auth.config=/etc/vmauth/vmauth.yml'
 
   grafana:
     x-auth: oidc
@@ -225,7 +242,8 @@ services:
       file: ../../../common/compose.monitoring.yaml
       service: alloy
     environment:
-      VLOGS_URL: http://victorialogs:9428
+      VLOGS_URL: http://vmauth:8427
+      VLOGS_INSERT_PASSWORD: ${VLOGS_INSERT_PASSWORD}
     env_file:
       - .env
     networks:

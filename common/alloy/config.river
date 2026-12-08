@@ -1,5 +1,7 @@
 // Shared by every host's alloy (common/compose.monitoring.yaml).
-// Per-host: VLOGS_URL, the VictoriaLogs base URL, set in the host's compose file.
+// Per-host: VLOGS_URL, the VictoriaLogs base URL (vmauth on raspberry), set in
+// the host's compose file, and VLOGS_INSERT_PASSWORD, from the host's
+// monitoring secrets.enc.env.
 
 // Host metrics (CPU, memory, load, filesystems, temperatures, uptime).
 // Not pushed: VictoriaMetrics scrapes them from this alloy's own HTTP server at
@@ -99,5 +101,11 @@ loki.process "drop_empty" {
 loki.write "victorialogs" {
   endpoint {
     url = sys.env("VLOGS_URL") + "/insert/loki/api/v1/push?_msg_field=msg,message,event"
+
+    // vmauth only accepts /insert/ requests from this user (vmauth.yml).
+    basic_auth {
+      username = "alloy"
+      password = sys.env("VLOGS_INSERT_PASSWORD")
+    }
   }
 }

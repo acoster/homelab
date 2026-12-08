@@ -44,5 +44,5 @@ Ports that containers publish on their host, taken from the compose files in
 | raspberry | `192.168.1.212` | 636/tcp | 6636 | authentik_ldap | infra |
 | raspberry | `192.168.1.212` | 6379/tcp | 6379 | redis | infra |
 | raspberry | `127.0.0.1` | 8989/tcp | 8080 | crowdsec | infra |
-| raspberry | `192.168.1.212` | 9428/tcp | 9428 | victorialogs | monitoring |
+| raspberry | `192.168.1.212` | 9428/tcp | 8427 | vmauth | monitoring |
 

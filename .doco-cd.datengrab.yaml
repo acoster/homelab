@@ -44,6 +44,7 @@ compose_files:
   - compose.yaml
 env_files:
   - .env
+  - secrets.enc.env
 webhook_filter: ^refs/heads/main$
 ---
 name: doco-cd

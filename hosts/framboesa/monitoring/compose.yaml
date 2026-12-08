@@ -40,7 +40,8 @@ services:
     ports:
       - '${HOST_IP:?}:12345:12345/tcp'
     environment:
-      VLOGS_URL: http://192.168.1.212:9428
+      VLOGS_URL: http://192.168.1.212:9428 # vmauth on raspberry
+      VLOGS_INSERT_PASSWORD: ${VLOGS_INSERT_PASSWORD}
     env_file:
       - .env
     networks:
