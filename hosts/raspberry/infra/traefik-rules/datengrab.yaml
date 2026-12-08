@@ -1,9 +1,18 @@
 http:
   routers:
+    # From outside, through authentik. From the LAN (not via the router's
+    # 192.168.1.1, which is how forwarded traffic arrives), straight to DSM.
     router-dsm:
       entryPoints:
         - https
       rule: "Host(`datengrab.h.coster.ch`)"
+      middlewares:
+        - middlewares-authentik
+      service: service-dsm
+    router-dsm-local:
+      entryPoints:
+        - https
+      rule: "Host(`datengrab.h.coster.ch`) && ClientIP(`192.168.1.0/24`) && !ClientIP(`192.168.1.1`)"
       service: service-dsm
   services:
     service-dsm:

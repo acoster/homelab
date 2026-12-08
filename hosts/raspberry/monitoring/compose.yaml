@@ -47,7 +47,7 @@ services:
       traefik.http.routers.gatus.entrypoints: https
       traefik.http.routers.gatus.middlewares: middlewares-authentik@file
       traefik.http.routers.gatus.service: gatus-svc
-      traefik.http.routers.gatus-local.rule: Host(`gatus.${DOMAIN}`) && ClientIP(`192.168.0.0/16`)
+      traefik.http.routers.gatus-local.rule: Host(`gatus.${DOMAIN}`) && ClientIP(`192.168.0.0/16`) && !ClientIP(`192.168.1.1`)
       traefik.http.routers.gatus-local.entrypoints: https
       traefik.http.routers.gatus-local.service: gatus-svc
       traefik.http.services.gatus-svc.loadbalancer.server.port: '8080'
@@ -143,7 +143,6 @@ services:
     restart: unless-stopped
     ports:
       - '${HOST_IP:?}:514:514/tcp'
-      - '${HOST_IP:?}:514:514/udp'
       - '${HOST_IP:?}:9428:9428/tcp'
     volumes:
       - ${DOCKER_DATA_DIR}/vlogs-data:/victoria-logs-data
