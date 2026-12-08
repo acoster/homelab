@@ -4,6 +4,9 @@ backends:
   rsyncnet:
     type: sftp
     path: "rsyncnet:datengrab-backup"
+  hetzner:
+    type: sftp
+    path: "hetzner:datengrab-backup"
 
 locations:
   datengrab-backup:
