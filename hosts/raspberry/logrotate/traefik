@@ -1,0 +1,23 @@
+# Rotates Traefik's log files on raspberry (traefik.log and access.log, written
+# by the traefik service in hosts/raspberry/infra). Not installed by doco-cd:
+# copy it into place on the host, and copy it again after changing it here.
+#
+#   sudo install -m 644 -o root -g root \
+#     /opt/homelab/hosts/raspberry/logrotate/traefik /etc/logrotate.d/traefik
+#   sudo logrotate -d /etc/logrotate.d/traefik   # dry run
+#
+# USR1 makes Traefik close and reopen both files, so nothing is lost while
+# rotating. CrowdSec follows access.log by name and picks up the new file. The
+# backup skips traefik-logs, so a week of history here is all there is.
+/var/lib/docker-data/traefik-logs/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        docker kill --signal=USR1 traefik >/dev/null 2>&1 || true
+    endscript
+}
