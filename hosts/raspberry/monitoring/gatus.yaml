@@ -93,6 +93,13 @@ endpoints:
       - "[STATUS] == 200"
       - "[BODY] == OK"
     alerts: *alert
+  - name: vmauth
+    group: monitoring
+    url: http://vmauth:8427/health
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == OK"
+    alerts: *alert
 
   # cloudy (VPS)
   - name: gotosocial
