@@ -1,7 +1,7 @@
 # Restore runbook
 
-Written from the repo and the current setup. It has not been tested in a real
-restore yet: see issue #50 for the first drill.
+Written from the repo and the current setup, and tested in a restore drill
+(issue #50, November 2026).
 
 ## 1. What runs where
 
@@ -213,7 +213,8 @@ Services with their own backups, not covered by the dumps above:
 
 ## 8. Practising
 
-No restore drill has been done yet (issue #50 tracks the first one). After that,
-repeat it at least once a year: restore one small service (for example bytestash)
+Repeat the restore drill at least once a year: restore one small service (for example bytestash)
 from `latest` into a scratch directory and confirm it opens. Record the date of
 each drill here.
+
+- 2026-11-16: first drill (issue #50).

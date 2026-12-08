@@ -126,9 +126,6 @@ services:
       traefik.http.routers.vm.entrypoints: https
       traefik.http.routers.vm.middlewares: middlewares-authentik@file
       traefik.http.routers.vm.service: vm-svc
-      traefik.http.routers.vm-local.rule: Host(`vm.${DOMAIN}`) && ClientIP(`192.168.1.0/24`) && !ClientIP(`192.168.1.1`)
-      traefik.http.routers.vm-local.entrypoints: https
-      traefik.http.routers.vm-local.service: vm-svc
       traefik.http.services.vm-svc.loadbalancer.server.port: '8428'
       traefik.docker.network: servers
     command:
@@ -213,7 +210,7 @@ services:
       GF_AUTH_OAUTH_AUTO_LOGIN: 'true'
       GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN: 'true'
       GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(groups, 'Grafana Admins') && 'Admin' || contains(groups, 'Grafana Editors') && 'Editor' || 'Viewer'"
-      GF_INSTALL_PLUGINS: victoriametrics-metrics-datasource,victoriametrics-logs-datasource
+      GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-metrics-datasource,victoriametrics-logs-datasource
       # Expanded by Grafana inside alerting.yml (contact points).
       PUSHOVER_APP_TOKEN: ${PUSHOVER_APP_TOKEN}
       PUSHOVER_USER_KEY: ${PUSHOVER_USER_KEY}

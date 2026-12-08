@@ -8,7 +8,7 @@ services:
       - ./autorestic.yml:/root/.config/autorestic/.autorestic.yml
       - ./autorestic.lock.yml:/root/.config/autorestic/.autorestic.lock.yml
 
-      - ${DOCKER_DATA_DIR}/restic-ssh:/root/.ssh
+      - ${DOCKER_DATA_DIR}/restic-ssh:/root/.ssh:ro
 
       # Map the actual data you want to back up.
       - /volume1/Alex:/backup_source/Alex:ro

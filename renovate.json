@@ -80,6 +80,14 @@
         "moduleName = \"github\\.com/(?<depName>[^\"]+)\"\\s+version = \"(?<currentValue>[^\"]+)\""
       ],
       "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "renovate-config-validator version in the Renovate config workflow",
+      "managerFilePatterns": ["/^\\.github/workflows/renovate-config\\.yaml$/"],
+      "matchStrings": ["--package renovate@(?<currentValue>\\S+)"],
+      "depNameTemplate": "renovate",
+      "datasourceTemplate": "npm"
     }
   ]
 }
