@@ -116,7 +116,13 @@ On a working host, use the autorestic container instead:
 7.  Once the stacks are up, restore the databases (section 6). The dump restores
     need the database containers running, so for each service stop the app, load
     the dump or copy the `.bak` into place, then start the app again.
-8.  Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
+8.  On raspberry, install the Traefik logrotate rule, which doco-cd does not
+    deploy (see the comment in `hosts/raspberry/logrotate/traefik`):
+
+         sudo install -m 644 -o root -g root \
+           /opt/homelab/hosts/raspberry/logrotate/traefik /etc/logrotate.d/traefik
+
+9.  Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
     through Authentik, and DNS resolves on both DNS hosts.
 
 ## 6. Databases
