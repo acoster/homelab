@@ -27,4 +27,13 @@ sqlite3 ${DOCKER_DATA_DIR}/grafana-data/grafana.db ".backup '${OUTPUT_DIR}/grafa
 dpkg --get-selections > ${OUTPUT_DIR}/installed_packages.txt
 
 cd ${REPO_DIR}/hosts/raspberry/autorestic
+# Docker creates a missing bind-mount source as a directory, and autorestic
+# then fails with "is a directory". Make sure the lock file is a file (an empty
+# one is fine: autorestic fills it in). rmdir only removes an empty directory.
+if [[ -d autorestic.lock.yml ]]; then
+  rmdir autorestic.lock.yml
+fi
+if [[ ! -e autorestic.lock.yml ]]; then
+  touch autorestic.lock.yml
+fi
 sops exec-env secrets.enc.env 'docker compose run --rm -T --name autorestic-cron autorestic autorestic --ci cron'

@@ -21,6 +21,15 @@ SUBSET="$((10#$(date +%V) % SUBSETS + 1))/${SUBSETS}"
 export SUBSET
 
 cd "${REPO_DIR}/hosts/cloudy/autorestic"
+# Docker creates a missing bind-mount source as a directory, and autorestic
+# then fails with "is a directory". Make sure the lock file is a file (an empty
+# one is fine: autorestic fills it in). rmdir only removes an empty directory.
+if [[ -d autorestic.lock.yml ]]; then
+  rmdir autorestic.lock.yml
+fi
+if [[ ! -e autorestic.lock.yml ]]; then
+  touch autorestic.lock.yml
+fi
 sops exec-env secrets.enc.env '
   ping() { curl -fsS -m 10 --retry 3 "${HC_CHECK_URL:?}${1:-}" > /dev/null; }
   ping /start
