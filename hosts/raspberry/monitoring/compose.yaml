@@ -105,7 +105,7 @@ services:
 
   victoriametrics:
     container_name: victoriametrics
-    image: victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+    image: victoriametrics/victoria-metrics:v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
     restart: unless-stopped
     volumes:
       - ${DOCKER_DATA_DIR}/vm-data:/storage
@@ -166,7 +166,7 @@ services:
   vmauth:
     x-auth: api-key # basic auth for log ingestion only
     container_name: vmauth
-    image: victoriametrics/vmauth:v1.157.0@sha256:f2691155bd12c39153ec26439e5d1b145f3bedc326d6b4c72965b06220f1c092
+    image: victoriametrics/vmauth:v1.158.0@sha256:40858d99ad669061db5ef48863f78d13e02edce45c53dcad0e4101ca8a7b3661
     restart: unless-stopped
     depends_on:
       - victorialogs
@@ -184,7 +184,7 @@ services:
   grafana:
     x-auth: oidc
     container_name: grafana
-    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     restart: unless-stopped
     # Same UID as the host user so the backup script can read grafana.db.
     user: '1000:1000'
