@@ -72,6 +72,10 @@ ISO week, so a weekly run verifies all data every 10 weeks). Set `CHECK_SUBSETS`
 to change the number of slices. It pings a healthchecks.io check through
 `HC_CHECK_URL` in the host's `autorestic/secrets.enc.env`.
 
+The host scripts (`backup.sh` or `backups.sh`, and `check.sh`) only hold what is
+specific to the host, such as its database dumps. Syncing the repo, the lock file,
+running autorestic and the check itself live in `common/autorestic/lib.sh`.
+
 The host crontab is not managed from this repo. Yes, in a repo about
 declaratively managing everything. Add one line per host, on a weekday slot that
 doesn't overlap the nightly backup, for example:
