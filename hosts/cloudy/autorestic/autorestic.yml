@@ -4,6 +4,9 @@ backends:
   rsyncnet:
     type: sftp
     path: "rsyncnet:cloudy-backup"
+  hetzner:
+    type: sftp
+    path: "hetzner:cloudy-backup"
 
 locations:
   cloudy-backup:
@@ -11,6 +14,7 @@ locations:
       - /backup_source
     to:
       - rsyncnet
+      - hetzner
     hooks:
       before:
         - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}/start"'
