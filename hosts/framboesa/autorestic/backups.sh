@@ -25,4 +25,13 @@ sqlite3 ${DOCKER_DATA_DIR}/bytestash/snippets.db ".backup ${OUTPUT_DIR}/bytestas
 sqlite3 ${DOCKER_DATA_DIR}/retroassembly/retroassembly.sqlite ".backup ${OUTPUT_DIR}/retroassembly.bak"
 
 cd ${REPO_DIR}/hosts/framboesa/autorestic
+# Docker creates a missing bind-mount source as a directory, and autorestic
+# then fails with "is a directory". Make sure the lock file is a file (an empty
+# one is fine: autorestic fills it in). rmdir only removes an empty directory.
+if [[ -d autorestic.lock.yml ]]; then
+  rmdir autorestic.lock.yml
+fi
+if [[ ! -e autorestic.lock.yml ]]; then
+  touch autorestic.lock.yml
+fi
 sops exec-env secrets.enc.env 'docker compose run --rm -T --name autorestic-cron autorestic autorestic  -v --ci cron'
