@@ -15,7 +15,7 @@ services:
     <<: *media-service
     x-auth: api-key # the -api router; the UI is behind authentik
     container_name: lidarr
-    image: lscr.io/linuxserver/lidarr:version-3.1.6.5079@sha256:3f8b3852b29be71c5cc3d070350d9993931323c96d0fadfbc64235794b3fc1af
+    image: lscr.io/linuxserver/lidarr:version-3.1.6.5079@sha256:d5d36bde027db0f0a220998405133b91f2e0bb72126a581677457c05a251d6e4
     depends_on:
       - prowlarr
       - sabnzbd
