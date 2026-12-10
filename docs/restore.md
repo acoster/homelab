@@ -8,7 +8,7 @@ Written from the repo and the current setup, and tested in a restore drill
 | Host      | Role                                                                                                          |
 | --------- | ------------------------------------------------------------------------------------------------------------- |
 | raspberry | Edge and main dev host: Traefik, Authentik, CrowdSec, Technitium (DNS), Redis, apps, monitoring, doco-cd      |
-| framboesa | Second DNS, bytestash, homebridge, retroassembly, spoolman, bambu-connect, Gatus                              |
+| framboesa | Second DNS, bytestash, homebridge, netbox, retroassembly, spoolman, bambu-connect, Gatus                      |
 | datengrab | Synology NAS (DSM): media stack, paperless, bricktracker, gyroidvault, kop                                    |
 | cloudy    | VPN exit node and GoToSocial (m.coster.ch; SQLite and media in `gotosocial/storage`, backed up by autorestic) |
 
@@ -138,6 +138,7 @@ before every backup. Stop the service, restore, then start it.
 | paperless                        | `paperless.sql` (datengrab)        | `docker compose exec -T db sh -c 'mariadb -u paperless -p"$MARIADB_PASSWORD" paperless' < file`  |
 | homebox                          | `homebox.bak` (raspberry)          | copy to `homebox/homebox.db`                                                                     |
 | grafana                          | `grafana.bak` (raspberry)          | copy to `grafana-data/grafana.db`, owner `1000:1000`                                             |
+| netbox                           | `netbox.sql` (framboesa)           | same with `netbox-db`, user and database `netbox`                                                |
 | bytestash                        | `bytestash.bak` (framboesa)        | copy to `bytestash/snippets.db`                                                                  |
 | retroassembly                    | `retroassembly.bak` (framboesa)    | copy to `retroassembly/retroassembly.sqlite`                                                     |
 | bricktracker                     | `bricktracker.bak` (datengrab)     | copy to `bricktracker/data/app.db`                                                               |

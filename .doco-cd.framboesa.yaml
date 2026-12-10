@@ -34,3 +34,12 @@ env_files:
   - .env
   - secrets.enc.env
 webhook_filter: ^refs/heads/main$
+---
+name: netbox
+working_dir: hosts/framboesa/netbox
+compose_files:
+  - compose.yaml
+env_files:
+  - .env
+  - secrets.enc.env
+webhook_filter: ^refs/heads/main$

@@ -220,6 +220,11 @@ endpoints:
     url: ${BYTESTASH_URL}
     conditions: *http-healthy
     alerts: *alert
+  - name: netbox
+    group: other
+    url: http://192.168.1.39:8001/login/
+    conditions: *http-healthy
+    alerts: *alert
   - name: homebox
     group: other
     url: ${HBOX_URL}

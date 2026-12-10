@@ -12,6 +12,7 @@ OUTPUT_DIR=${DOCKER_DATA_DIR}/backups
 
 curl -fsS -m 60 -X POST http://127.0.0.1:8000/api/v1/backup > /dev/null \
   || echo "WARNING: spoolman backup API call failed" >&2
+docker exec netbox-db pg_dump -U netbox netbox > "${OUTPUT_DIR}/netbox.sql"
 dpkg --get-selections > "${OUTPUT_DIR}/installed_packages.txt"
 
 sqlite_backup "${DOCKER_DATA_DIR}/bytestash/snippets.db" bytestash.bak
