@@ -62,6 +62,11 @@ stack's encrypted secrets.
 | monitoring | alloy | `grafana/alloy` | `alloy-framboesa.h.coster.ch` |
 | monitoring | cadvisor | `ghcr.io/google/cadvisor` |  |
 | monitoring | gatus | `twinproduction/gatus` |  |
+| netbox | netbox | `netboxcommunity/netbox` | `netbox.h.coster.ch` |
+| netbox | netbox-db | `postgres` |  |
+| netbox | netbox-init | `netboxcommunity/netbox` |  |
+| netbox | netbox-redis | `redis` |  |
+| netbox | netbox-worker | `netboxcommunity/netbox` |  |
 
 ## raspberry
 

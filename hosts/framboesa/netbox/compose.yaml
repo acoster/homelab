@@ -1,0 +1,175 @@
+name: netbox
+
+# NetBox, from the netbox-docker image. The image's own configuration.py reads
+# everything from the environment, so there is no config file here.
+#
+# Login is through authentik (OIDC). A local superuser (`admin`, password in
+# secrets.enc.env) is created on first start, for the first login and for when
+# authentik is down. Background jobs, including housekeeping, run in the worker.
+
+x-netbox-env: &netbox-env
+  ALLOWED_HOSTS: netbox.${DOMAIN} ${HOST_IP:?}
+  CSRF_TRUSTED_ORIGINS: https://netbox.${DOMAIN}
+  TIME_ZONE: ${TZ}
+  SECRET_KEY: ${NETBOX_SECRET_KEY}
+  API_TOKEN_PEPPER_1: ${NETBOX_API_TOKEN_PEPPER}
+  DB_HOST: netbox-db
+  DB_NAME: netbox
+  DB_USER: netbox
+  DB_PASSWORD: ${NETBOX_DB_PASSWORD}
+  REDIS_HOST: netbox-redis
+  REDIS_DATABASE: 0
+  REDIS_CACHE_HOST: netbox-redis
+  REDIS_CACHE_DATABASE: 1
+  MEDIA_ROOT: /opt/netbox/netbox/media
+  REMOTE_AUTH_BACKEND: social_core.backends.open_id_connect.OpenIdConnectAuth
+  SOCIAL_AUTH_OIDC_OIDC_ENDPOINT: https://auth.${DOMAIN}/application/o/netbox/
+  SOCIAL_AUTH_OIDC_KEY: ${NETBOX_OIDC_CLIENT_ID}
+  SOCIAL_AUTH_OIDC_SECRET: ${NETBOX_OIDC_CLIENT_SECRET}
+  SOCIAL_AUTH_OIDC_SCOPE: openid profile email
+  LOGOUT_REDIRECT_URL: https://auth.${DOMAIN}/application/o/netbox/end-session/
+  # NetBox Copilot sends questions to NetBox Labs' hosted service.
+  COPILOT_ENABLED: 'false'
+
+services:
+  netbox:
+    x-auth: oidc
+    container_name: netbox
+    image: netboxcommunity/netbox:v4.7.7@sha256:2a402dc8cbe692b89eb778cfaf183cea349e222e5a96c3fbe809c2ef75e9aca7
+    restart: unless-stopped
+    user: 'netbox:root'
+    depends_on:
+      netbox-db:
+        condition: service_healthy
+      netbox-init:
+        condition: service_completed_successfully
+      netbox-redis:
+        condition: service_started
+    ports:
+      - '${HOST_IP:?}:8001:8080'
+    volumes:
+      - ${DOCKER_DATA_DIR}/netbox/media:/opt/netbox/netbox/media
+      - ${DOCKER_DATA_DIR}/netbox/reports:/opt/netbox/netbox/reports
+      - ${DOCKER_DATA_DIR}/netbox/scripts:/opt/netbox/netbox/scripts
+    environment:
+      <<: *netbox-env
+      # The image starts 4 web workers (~250 MB each); one user needs fewer.
+      GRANIAN_WORKERS: '2'
+      SUPERUSER_NAME: admin
+      SUPERUSER_PASSWORD: ${NETBOX_SUPERUSER_PASSWORD}
+    # Migrations run before the server starts; on a Pi the first start (and
+    # the first start after an upgrade) takes a while.
+    healthcheck:
+      test: /opt/netbox/health.sh
+      start_period: 10m
+      timeout: 5s
+      interval: 30s
+    env_file:
+      - ./.env
+    networks:
+      internal:
+      public:
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.netbox.rule: Host(`netbox.${DOMAIN}`)
+      traefik.http.routers.netbox.entrypoints: https
+      traefik.http.services.netbox.loadbalancer.server.port: '8001'
+
+  netbox-worker:
+    container_name: netbox-worker
+    image: netboxcommunity/netbox:v4.7.7@sha256:2a402dc8cbe692b89eb778cfaf183cea349e222e5a96c3fbe809c2ef75e9aca7
+    restart: unless-stopped
+    user: 'netbox:root'
+    depends_on:
+      netbox:
+        condition: service_healthy
+    command:
+      - /opt/netbox/venv/bin/python
+      - /opt/netbox/netbox/manage.py
+      - rqworker
+    volumes:
+      - ${DOCKER_DATA_DIR}/netbox/media:/opt/netbox/netbox/media
+      - ${DOCKER_DATA_DIR}/netbox/reports:/opt/netbox/netbox/reports
+      - ${DOCKER_DATA_DIR}/netbox/scripts:/opt/netbox/netbox/scripts
+    environment:
+      <<: *netbox-env
+      SKIP_SUPERUSER: 'true'
+    healthcheck:
+      test: ps -aux | grep -v grep | grep -q rqworker || exit 1
+      start_period: 1m
+      timeout: 5s
+      interval: 30s
+    env_file:
+      - ./.env
+    networks:
+      internal:
+      public:
+
+  # Docker creates missing bind-mount folders as root, and NetBox runs as uid
+  # 999. Hand them over before NetBox starts; this exits straight away.
+  netbox-init:
+    container_name: netbox-init
+    image: netboxcommunity/netbox:v4.7.7@sha256:2a402dc8cbe692b89eb778cfaf183cea349e222e5a96c3fbe809c2ef75e9aca7
+    restart: 'no'
+    user: '0:0'
+    entrypoint:
+      - chown
+      - -R
+      - '999:0'
+      - /opt/netbox/netbox/media
+      - /opt/netbox/netbox/reports
+      - /opt/netbox/netbox/scripts
+    volumes:
+      - ${DOCKER_DATA_DIR}/netbox/media:/opt/netbox/netbox/media
+      - ${DOCKER_DATA_DIR}/netbox/reports:/opt/netbox/netbox/reports
+      - ${DOCKER_DATA_DIR}/netbox/scripts:/opt/netbox/netbox/scripts
+    network_mode: none
+
+  netbox-db:
+    container_name: netbox-db
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    restart: unless-stopped
+    volumes:
+      - ${DOCKER_DATA_DIR}/netbox-psql:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: netbox
+      POSTGRES_DB: netbox
+      POSTGRES_PASSWORD: ${NETBOX_DB_PASSWORD}
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 20s
+      test:
+        - CMD-SHELL
+        - pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}
+      timeout: 5s
+    env_file:
+      - ./.env
+    networks:
+      internal:
+
+  # Task queue (db 0) and cache (db 1). Only NetBox can reach it.
+  netbox-redis:
+    container_name: netbox-redis
+    image: redis:8.12.2@sha256:ff2d5c1a874e9405c678240a9ba675906e78947d50cd564d34bcf6ba4c6125da
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --save
+      - '60'
+      - '1'
+      - --loglevel
+      - warning
+    volumes:
+      - ${DOCKER_DATA_DIR}/netbox-redis:/data
+    env_file:
+      - ./.env
+    networks:
+      internal:
+
+networks:
+  internal:
+    internal: true
+  public:
+    name: public
+    external: true

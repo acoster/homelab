@@ -16,7 +16,7 @@ I should know better. That is not a defence.
 | Host        | What it is           | What it does                                                                |
 | ----------- | -------------------- | --------------------------------------------------------------------------- |
 | `raspberry` | A Raspberry Pi       | Edge proxy, auth, DNS, monitoring, and most of my questionable life choices |
-| `framboesa` | Another Raspberry Pi | Second DNS, so that one Pi dying is merely an annoyance                     |
+| `framboesa` | Another Raspberry Pi | Second DNS, so that one Pi dying is merely an annoyance, and NetBox         |
 | `datengrab` | A Synology NAS       | Media, paperless, and everything that needs more disk than sense            |
 | `cloudy`    | A VPS                | VPN exit node, and GoToSocial so the family can post from somewhere else    |
 | `wolke`     | Another VPS          | Stuff                                                                       |

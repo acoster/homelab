@@ -31,6 +31,7 @@ Ports that containers publish on their host, taken from the compose files in
 | framboesa | `192.168.1.39` | 3128/tcp | 8000 | retroassembly | apps |
 | framboesa | `192.168.1.39` | 5000/tcp | 5000 | bytestash | apps |
 | framboesa | `192.168.1.39` | 8000/tcp | 8000 | spoolman | apps |
+| framboesa | `192.168.1.39` | 8001/tcp | 8080 | netbox | netbox |
 | framboesa | `192.168.1.39` | 8080/tcp | 8080 | gatus | monitoring |
 | framboesa | `192.168.1.39` | 8081/tcp | 8080 | cadvisor | monitoring |
 | framboesa | `192.168.1.39` | 9000/tcp | 80 | doco-cd | doco-cd |

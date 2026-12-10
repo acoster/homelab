@@ -53,3 +53,7 @@ locations:
           - "/**/__pycache__/**"
           - "*.pyc"
           - ".git"
+
+          # Ignore live database files (netbox.sql is the backup)
+          - "**/netbox-psql/**"
+          - "**/netbox-redis/**"
