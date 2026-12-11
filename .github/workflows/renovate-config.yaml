@@ -16,4 +16,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npx --yes --package renovate@44.226.1 -- renovate-config-validator --strict renovate.json
+      - run: npx --yes --package renovate@44.264.1 -- renovate-config-validator --strict renovate.json
