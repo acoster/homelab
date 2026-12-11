@@ -86,7 +86,7 @@ services:
   # healthchecks.io sends the Pushover alert from outside the network.
   heartbeat:
     container_name: heartbeat
-    image: curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
     restart: unless-stopped
     environment:
       HC_HEARTBEAT_URL: ${HC_HEARTBEAT_URL}
@@ -136,7 +136,7 @@ services:
 
   victorialogs:
     container_name: victorialogs
-    image: victoriametrics/victoria-logs:v1.55.0@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1
+    image: victoriametrics/victoria-logs:v1.56.0@sha256:66f069eca6c23ac2480e4344df62e70875834d90659d54897ab8ab46380ab673
     restart: unless-stopped
     ports:
       - '${HOST_IP:?}:514:514/tcp'
