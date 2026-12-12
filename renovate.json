@@ -56,7 +56,7 @@
       "automergeType": "branch"
     },
     {
-      "description": "Infra that must not restart during the day (DNS, ingress, auth, deployer) merges only overnight",
+      "description": "Infra (DNS, ingress, auth, deployer) is never automerged: a bad image here takes down the house, so its digest updates open a PR for a human to merge",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "technitium/dns-server",
@@ -68,7 +68,8 @@
         "ghcr.io/goauthentik/*",
         "ghcr.io/kimdre/doco-cd"
       ],
-      "automergeSchedule": ["* 0-3 * * *"]
+      "automerge": false,
+      "labels": ["infra"]
     },
     {
       "description": "GitHub Actions digests stay weekly and are not automerged",
