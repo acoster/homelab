@@ -157,7 +157,22 @@ On a working host, use the autorestic container instead:
 
          sudo crontab /opt/homelab/hosts/<host>/crontab
 
-11. Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
+11. On the Pis, install the host firewall. It filters only traffic addressed to
+    the host itself (SSH and the `network_mode: host` containers); Docker
+    handles published ports, and macvlan containers bypass the host. The
+    drop-in stops Debian's `nftables.service` from running `nft flush ruleset`
+    on stop, which would also delete Docker's rules:
+
+         sudo install -m 644 /opt/homelab/hosts/<host>/nftables.conf /etc/nftables.conf
+         sudo install -D -m 644 /opt/homelab/common/nftables/nftables-service.conf \
+           /etc/systemd/system/nftables.service.d/override.conf
+         sudo systemctl daemon-reload
+         sudo systemctl enable --now nftables
+
+    After changing `nftables.conf`, install it again and run
+    `sudo systemctl reload nftables`.
+
+12. Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
     through Authentik, and DNS resolves on both DNS hosts.
 
 ## 6. Databases
