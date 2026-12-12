@@ -27,8 +27,7 @@ to `main`, and a robot installs it across the house on a schedule. The
 `.doco-cd.<host>.yaml` files say which stack goes where.
 
 What runs where is in the compose files, which are the only list that is
-never out of date. Addresses are in [docs/network.md](docs/network.md), written
-by hand and therefore already stale.
+never out of date.
 
 ## Rules of the house
 

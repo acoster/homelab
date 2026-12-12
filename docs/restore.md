@@ -17,8 +17,18 @@ minutes and applies the stacks listed in `.doco-cd.<host>.yaml`. Secrets are
 `*.enc.env` files (sops + age). `$DOCKER_DATA_DIR` is `/var/lib/docker-data` on
 raspberry and framboesa, `/volume1/docker` on datengrab.
 
-Addresses of the hosts and of the containers with their own macvlan address are
-in [network.md](network.md).
+Addresses are in the repo: each host's `HOST_IP` is in `hosts/<host>/shared.env`,
+and containers with their own macvlan address have it as `ipv4_address` in their
+compose file.
+
+The setup also depends on rules in the UniFi zone-based firewall, which are not
+in this repo:
+
+- Allow DNS (TCP/UDP 53, TCP 853) from the Servers network (VLAN 5) to External.
+- Block DNS (TCP/UDP 53, TCP 853) from every other Internal network to External,
+  so clients have to use Technitium. The allow sits above the block.
+- Allow 192.168.5.201 to 192.168.1.212 on TCP 443, so Technitium on raspberry can
+  reach Authentik for its OIDC login.
 
 ## 2. Keys you need first
 
@@ -89,14 +99,32 @@ On a working host, use the autorestic container instead:
     automation to rely on. The `installed_packages.txt` file in the backups folder
     lists the `dpkg` selections.
 2.  Install docker, git, sops, age and sqlite3.
-3.  Get the admin age key from 1Password. You only need it to decrypt the host's
+3.  On the Pis, create the VLAN 5 interface with no address. Docker's macvlan
+    networks for VLAN 5 use `eth0.5` as their parent, so it has to exist and be
+    up, but the host itself must not have an address on it:
+
+         sudo nmcli connection add type vlan con-name vlan5 \
+           ifname eth0.5 dev eth0 id 5 \
+           ipv4.method disabled ipv6.method disabled
+         sudo nmcli connection up vlan5
+
+    With an address on `eth0.5`, the host answers its own VLAN 5 containers
+    directly over the parent interface, which a macvlan parent cannot do, and
+    the replies are lost. Anything those containers open towards `HOST_IP` then
+    hangs; the first thing to break is the Technitium login. Without one, the
+    host reaches VLAN 5 through the gateway. Check:
+
+         ip -br addr show eth0.5        # UP, no address
+         ip route get 192.168.5.201     # via 192.168.1.1 dev eth0
+
+4.  Get the admin age key from 1Password. You only need it to decrypt the host's
     `doco-cd/secrets.enc.env` below. Afterwards, recreate the host's key file at
     its path from section 2 (the value of `SOPS_AGE_KEY` in those secrets), and on
     the Pis point `SOPS_AGE_KEY_FILE` at it or copy it to `~/.config/sops/age/keys.txt`.
-4.  Clone the repo to `/opt/homelab`.
-5.  Restore `restic-ssh`, then restore the data you need into `$DOCKER_DATA_DIR`
+5.  Clone the repo to `/opt/homelab`.
+6.  Restore `restic-ssh`, then restore the data you need into `$DOCKER_DATA_DIR`
     (section 4). Skip dumps for now.
-6.  Start doco-cd from `hosts/<host>/doco-cd`, decrypting with the admin key:
+7.  Start doco-cd from `hosts/<host>/doco-cd`, decrypting with the admin key:
 
          cd /opt/homelab/hosts/<host>/doco-cd
          SOPS_AGE_KEY_FILE=<admin key file> sops exec-env secrets.enc.env \
@@ -114,22 +142,22 @@ On a working host, use the autorestic container instead:
     stack in `.doco-cd.<host>.yaml`, so you don't wait for the 30-minute poll.
     Restarting doco-cd triggers the same run at any time.
 
-7.  Once the stacks are up, restore the databases (section 6). The dump restores
+8.  Once the stacks are up, restore the databases (section 6). The dump restores
     need the database containers running, so for each service stop the app, load
     the dump or copy the `.bak` into place, then start the app again.
-8.  On raspberry, install the Traefik logrotate rule, which doco-cd does not
+9.  On raspberry, install the Traefik logrotate rule, which doco-cd does not
     deploy (see the comment in `hosts/raspberry/logrotate/traefik`):
 
          sudo install -m 644 -o root -g root \
            /opt/homelab/hosts/raspberry/logrotate/traefik /etc/logrotate.d/traefik
 
-9.  Install the host's crontab (nightly backup and weekly `restic check`). This
+10. Install the host's crontab (nightly backup and weekly `restic check`). This
     replaces root's crontab with the file; datengrab uses DSM's Task Scheduler
     instead:
 
          sudo crontab /opt/homelab/hosts/<host>/crontab
 
-10. Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
+11. Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
     through Authentik, and DNS resolves on both DNS hosts.
 
 ## 6. Databases
