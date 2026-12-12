@@ -136,13 +136,13 @@ func TestLintFixtureIsClean(t *testing.T) {
 
 func TestRunLint(t *testing.T) {
 	root := fixture(t)
-	if err := run(root, "docs/templates", "docs/generated", false, false, true); err != nil {
+	if err := run(root); err != nil {
 		t.Fatalf("clean fixture should lint clean: %v", err)
 	}
 	// A second stack publishing the same address and port as web/app.
 	write(t, root, "hosts/h1/other/compose.yaml", "services:\n  clash:\n    image: x\n    ports: ['10.0.0.1:8080:80']\n")
 	write(t, root, "hosts/h1/other/.env", "")
-	if err := run(root, "docs/templates", "docs/generated", false, false, true); err == nil {
+	if err := run(root); err == nil {
 		t.Fatal("conflicting ports should fail -lint")
 	}
 }
@@ -213,7 +213,7 @@ func TestRunLintWarningsDoNotFail(t *testing.T) {
 	// A published router with no protection and no annotation: a warning only.
 	write(t, root, "hosts/h1/open/compose.yaml", "services:\n  site:\n    image: x\n    labels:\n      traefik.http.routers.site.rule: Host(`s.example.org`)\n")
 	write(t, root, "hosts/h1/open/.env", "")
-	if err := run(root, "docs/templates", "docs/generated", false, false, true); err != nil {
+	if err := run(root); err != nil {
 		t.Fatalf("a warning must not fail -lint: %v", err)
 	}
 }

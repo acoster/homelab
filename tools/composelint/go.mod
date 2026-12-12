@@ -1,4 +1,4 @@
-module github.com/acoster/homelab/tools/docgen
+module github.com/acoster/homelab/tools/composelint
 
 go 1.26.11
 

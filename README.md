@@ -26,12 +26,9 @@ every 30 minutes and deploys whatever it finds. That is GitOps: I push a typo
 to `main`, and a robot installs it across the house on a schedule. The
 `.doco-cd.<host>.yaml` files say which stack goes where.
 
-A full list of what runs, and on which ports, is generated from the compose
-files, so it is at least wrong in a consistent way:
-
-- [docs/generated/services.md](docs/generated/services.md): every service, by host
-- [docs/generated/ports.md](docs/generated/ports.md): who is listening on what
-- [docs/network.md](docs/network.md): addresses, written by hand and therefore already stale
+What runs where is in the compose files, which are the only list that is
+never out of date. Addresses are in [docs/network.md](docs/network.md), written
+by hand and therefore already stale.
 
 ## Rules of the house
 
@@ -44,9 +41,9 @@ files, so it is at least wrong in a consistent way:
   straight to `main` overnight, because nothing says "trust" like a bot with
   push access. Infra goes in a narrower window. Nobody enjoys a DNS restart
   in the middle of an evening.
-- **Docs** under `docs/generated/` are rendered from the compose files by
-  `tools/docgen`. Enable the pre-commit hook once per clone with
-  `git config core.hooksPath .githooks`, or CI will remind you. CI is not shy.
+- **Conflicts** between stacks (the same port, macvlan address, MAC, container
+  name or hostname used twice) fail CI, through `tools/composelint`. There
+  used to be generated docs too. Nobody read them, including me.
 - **Alerts** go to Pushover, from Gatus and from Grafana rules. If my phone
   buzzes at an inconvenient moment, that is the system working as designed,
   not as intended.
