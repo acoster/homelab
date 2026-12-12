@@ -7,15 +7,12 @@ import (
 	"strings"
 )
 
-// Data is what the templates receive.
+// Data is everything the lint checks look at.
 type Data struct {
 	// Hosts are the directory names under hosts/, sorted.
 	Hosts []string
 	// Services lists every service of every stack, sorted by host, stack, name.
 	Services []Service
-	// PortRows has one row per published port, sorted by host, then port. It
-	// saves a nested range in templates that want a "port per row" table.
-	PortRows []PortRow
 }
 
 // Service is one compose service, fully resolved: extends merged, variables
@@ -64,12 +61,6 @@ func (p Port) String() string {
 	return fmt.Sprintf("%s->%d/%s", addr, p.Target, p.Protocol)
 }
 
-// PortRow is a Port together with the service it belongs to.
-type PortRow struct {
-	Host, Stack, Service, Container, Image string
-	Port
-}
-
 // Network is a service's attachment to a compose network.
 type Network struct {
 	Name string // key in the compose file's networks section
@@ -89,28 +80,6 @@ func (d *Data) finish() {
 		}
 		return a.Name < b.Name
 	})
-	for _, s := range d.Services {
-		for _, p := range s.Ports {
-			d.PortRows = append(d.PortRows, PortRow{s.Host, s.Stack, s.Name, s.Container, s.Image, p})
-		}
-	}
-	sort.SliceStable(d.PortRows, func(i, j int) bool {
-		a, b := d.PortRows[i], d.PortRows[j]
-		if a.Host != b.Host {
-			return a.Host < b.Host
-		}
-		if na, nb := portNumber(a.Published), portNumber(b.Published); na != nb {
-			return na < nb
-		}
-		return a.Protocol < b.Protocol
-	})
-}
-
-// portNumber is the first port of "8080" or "8000-8010"; 0 if unparsable.
-func portNumber(s string) int {
-	first, _, _ := strings.Cut(s, "-")
-	n, _ := strconv.Atoi(first)
-	return n
 }
 
 // splitImage breaks "repo:tag@sha256:..." into its parts. The registry may

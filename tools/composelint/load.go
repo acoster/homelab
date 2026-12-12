@@ -15,7 +15,7 @@ import (
 
 var (
 	// A key in a dotenv file. Values are ignored: in secrets.enc.env they are
-	// ciphertext and must never reach the generated docs.
+	// ciphertext and must never be read.
 	dotenvKey   = regexp.MustCompile(`(?m)^([A-Za-z_][A-Za-z0-9_]*)=`)
 	traefikHost = regexp.MustCompile("Host\\(`([^`]+)`\\)")
 )
@@ -76,9 +76,9 @@ func loadStack(ctx context.Context, file string) ([]Service, error) {
 		opts = append(opts, cli.WithEnvFiles(env), cli.WithDotEnv)
 	}
 	opts = append(opts,
-		cli.WithProfiles([]string{"*"}),  // document every service, whatever its profile
+		cli.WithProfiles([]string{"*"}),  // check every service, whatever its profile
 		cli.WithConsistency(false),       // external networks and the like need not resolve
-		cli.WithoutEnvironmentResolution, // service env_files hold secrets; docs don't need them
+		cli.WithoutEnvironmentResolution, // service env_files hold secrets; the lint does not need them
 	)
 
 	po, err := cli.NewProjectOptions([]string{file}, opts...)

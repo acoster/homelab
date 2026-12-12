@@ -55,27 +55,23 @@ jobs:
         with:
           args: -d hosts
 
-  docgen:
-    name: Docs generator
+  composelint:
+    name: Compose conflicts
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: tools/docgen
+        working-directory: tools/composelint
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: tools/docgen/go.mod
-          cache-dependency-path: tools/docgen/go.sum
+          go-version-file: tools/composelint/go.mod
+          cache-dependency-path: tools/composelint/go.sum
       - run: go mod tidy -diff
       - run: go vet ./...
       - run: go test ./...
-      # docs/generated/ is committed; fail when a compose or template change
-      # leaves it stale (fix: `go -C tools/docgen run .`).
-      - name: Generated docs are up to date
-        run: go run . -check
       - name: No conflicting ports, addresses or names
-        run: go run . -lint
+        run: go run .
 
   gitleaks:
     name: Secret scan

@@ -116,47 +116,6 @@ func TestLoad(t *testing.T) {
 	if got := data.Services[1].Auth; got != "" {
 		t.Errorf("x-auth on an unannotated service = %q", got)
 	}
-
-	if len(data.PortRows) != 2 || data.PortRows[0].Published != "8080" || data.PortRows[1].Protocol != "udp" {
-		t.Errorf("port rows = %+v", data.PortRows)
-	}
-}
-
-func TestRender(t *testing.T) {
-	root := fixture(t)
-	write(t, root, "docs/templates/ports.md.tmpl",
-		"{{ range .PortRows }}{{ .Host }} {{ code .HostIP }} {{ .Published }} {{ .Container }}\n{{ end }}")
-	data, err := Load(context.Background(), root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out, err := RenderAll(data, filepath.Join(root, "docs/templates"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := string(out["ports.md"])
-	if !strings.HasPrefix(got, "<!-- Generated") {
-		t.Errorf("missing generated-file header:\n%s", got)
-	}
-	for _, want := range []string{"h1 `10.0.0.1` 8080 web-app\n", "h1  9090 debug\n"} {
-		if !strings.Contains(got, want) {
-			t.Errorf("output lacks %q:\n%s", want, got)
-		}
-	}
-}
-
-func TestRunCheck(t *testing.T) {
-	root := fixture(t)
-	write(t, root, "docs/templates/x.txt.tmpl", "{{ len .Services }}\n")
-	if err := run(root, "docs/templates", "docs/generated", true, false, false); err == nil {
-		t.Fatal("-check should fail before anything is generated")
-	}
-	if err := run(root, "docs/templates", "docs/generated", false, false, false); err != nil {
-		t.Fatal(err)
-	}
-	if err := run(root, "docs/templates", "docs/generated", true, false, false); err != nil {
-		t.Fatalf("-check should pass right after generating: %v", err)
-	}
 }
 
 func TestFindRoot(t *testing.T) {
