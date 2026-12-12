@@ -38,16 +38,27 @@ x-templates:
     - "[CONNECTED] == true"
 
 endpoints:
-  # Infra services
-  - name: framboesa-dns
-    group: infra
-    url: 192.168.5.202
-    dns:
+  # DNS: both resolvers, checked from both Pis. Gatus leaves the host through
+  # eth0 and reaches VLAN 5 through the UDM, the same path a client takes.
+  # The other Pi's resolver alerts at high priority; this Pi's own resolver
+  # alerts at normal priority, because the other Gatus already pages for it.
+  - name: ns0-from-raspberry
+    group: dns
+    url: 192.168.5.201
+    dns: &dns-query
       query-name: google.com
       query-type: A
-    conditions:
+    conditions: &dns-healthy
       - "[DNS_RCODE] == NOERROR"
+    alerts: *alert
+  - name: ns1-from-raspberry
+    group: dns
+    url: 192.168.5.202
+    dns: *dns-query
+    conditions: *dns-healthy
     alerts: *alert-critical
+
+  # Infra services
   - name: framboesa-gatus
     group: infra
     url: http://192.168.1.39:8080/health
