@@ -24,8 +24,8 @@ Traefik or the host's `HOST_IP`.
 
 | Host      | Container  | IP                                                 |
 | --------- | ---------- | -------------------------------------------------- |
-| raspberry | hass       | 192.168.1.246, 2a02:169:4bce:1:4e81:beff:fe81:babe |
-| raspberry | hass       | 192.168.5.200, 2a02:169:4bce:2::50                 |
+| raspberry | hass       | 192.168.1.246, 2a02:169:4bce::4e81:beff:fe81:babe  |
+| raspberry | hass       | 192.168.5.200, 2a02:169:4bce:2:4e81:beff:fe81:babe |
 | raspberry | technitium | 192.168.5.201, 2a02:169:4bce:2::201                |
 | framboesa | technitium | 192.168.5.202, 2a02:169:4bce:2::202                |
 | framboesa | homebridge | 192.168.1.241                                      |
