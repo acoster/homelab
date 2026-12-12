@@ -72,6 +72,12 @@
       "labels": ["infra"]
     },
     {
+      "description": "udp-broadcast-relay only publishes latest, so a digest update is a new release, not a rebuild: open a PR instead of automerging",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["fingerhutascode/udp-broadcast-relay"],
+      "automerge": false
+    },
+    {
       "description": "GitHub Actions digests stay weekly and are not automerged",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["digest"],
