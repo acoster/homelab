@@ -429,12 +429,12 @@ groups:
         data:
           - refId: A
             relativeTimeRange:
-              from: 1200
+              from: 3600
               to: 0
             datasourceUid: prometheus-native
             model:
               refId: A
-              expr: min_over_time(hass_sensor_radon_bq_per_mu0xb3{entity="sensor.aranetrn_38c5f_radon_concentration"}[20m])
+              expr: min_over_time(hass_sensor_radon_bq_per_mu0xb3{entity="sensor.aranetrn_38c5f_radon_concentration"}[1h])
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
