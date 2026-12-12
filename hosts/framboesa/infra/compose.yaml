@@ -16,7 +16,6 @@ services:
         ipv4_address: 192.168.5.202
         ipv6_address: '2a02:169:4bce:2::202'
         mac_address: '46:d0:e8:df:59:1d'
-      public:
     hostname: ns1
 
   # The only container in this stack with the Docker socket. traefik-kop talks
