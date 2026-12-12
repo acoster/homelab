@@ -2,3 +2,8 @@
 .autorestic.lock.yml
 autorestic.lock.yml
 node_modules/
+
+# Editor and OS files, and local agent worktrees
+.idea/
+.DS_Store
+.claude/
