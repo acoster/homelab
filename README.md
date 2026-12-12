@@ -39,8 +39,9 @@ by hand and therefore already stale.
 - **Images** are pinned by digest and kept current by Renovate. Branches are
   created daily, CI runs on every push, and passing digest updates are merged
   straight to `main` overnight, because nothing says "trust" like a bot with
-  push access. Infra goes in a narrower window. Nobody enjoys a DNS restart
-  in the middle of an evening.
+  push access. Infra (DNS, Traefik, Authentik, doco-cd) is the exception: its
+  updates open a PR and wait for me, because a bad image there takes down the
+  house while I am asleep.
 - **Conflicts** between stacks (the same port, macvlan address, MAC, container
   name or hostname used twice) fail CI, through `tools/composelint`. There
   used to be generated docs too. Nobody read them, including me.
@@ -73,11 +74,14 @@ The host scripts (`backup.sh` or `backups.sh`, and `check.sh`) only hold what is
 specific to the host, such as its database dumps. Syncing the repo, the lock file,
 running autorestic and the check itself live in `common/autorestic/lib.sh`.
 
-The host crontab is not managed from this repo. Yes, in a repo about
-declaratively managing everything. Add one line per host, on a weekday slot that
-doesn't overlap the nightly backup, for example:
+The nightly backup and the weekly check run from cron. Each host's crontab is in
+`hosts/<host>/crontab`, but doco-cd does not install it, so after changing one,
+or on a new host, install it by hand:
 
-    0 11 * * 0  /opt/homelab/hosts/raspberry/autorestic/check.sh >> /var/log/restic-check.log 2>&1
+    sudo crontab /opt/homelab/hosts/<host>/crontab
+
+This replaces root's whole crontab with the file. datengrab has no file: on the
+Synology the same jobs are in DSM's Task Scheduler.
 
 Healthchecks.io settings: period 1 week, grace 1 day (a full check of the large
 datengrab repository can take hours).

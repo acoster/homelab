@@ -123,7 +123,13 @@ On a working host, use the autorestic container instead:
          sudo install -m 644 -o root -g root \
            /opt/homelab/hosts/raspberry/logrotate/traefik /etc/logrotate.d/traefik
 
-9.  Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
+9.  Install the host's crontab (nightly backup and weekly `restic check`). This
+    replaces root's crontab with the file; datengrab uses DSM's Task Scheduler
+    instead:
+
+         sudo crontab /opt/homelab/hosts/<host>/crontab
+
+10. Verify: Gatus is green, healthchecks.io is receiving pings, you can log in
     through Authentik, and DNS resolves on both DNS hosts.
 
 ## 6. Databases
