@@ -28,12 +28,24 @@ x-templates:
         priority: 1
 
 endpoints:
-  - name: raspberry-dns
-    group: infra
+  # DNS: both resolvers, checked from both Pis. Gatus leaves the host through
+  # eth0 and reaches VLAN 5 through the UDM, the same path a client takes.
+  # The other Pi's resolver alerts at high priority; this Pi's own resolver
+  # alerts at normal priority, because the other Gatus already pages for it.
+  # Names include the Pi they run on, because raspberry's Gatus also shows
+  # this instance's results.
+  - name: ns0-from-framboesa
+    group: dns
     url: 192.168.5.201
-    dns:
+    dns: &dns-query
       query-name: google.com
       query-type: A
-    conditions:
+    conditions: &dns-healthy
       - "[DNS_RCODE] == NOERROR"
     alerts: *alert-critical
+  - name: ns1-from-framboesa
+    group: dns
+    url: 192.168.5.202
+    dns: *dns-query
+    conditions: *dns-healthy
+    alerts: *alert
