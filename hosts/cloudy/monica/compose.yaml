@@ -41,8 +41,15 @@ x-monica: &monica
     QUEUE_CONNECTION: sync
     CACHE_STORE: database
     SESSION_DRIVER: database
-    # Emails (reminders) go to the log until SMTP is set up.
-    MAIL_MAILER: log
+    # Reminders and account emails, through Mailgun (EU), like cloudy's exim.
+    # Port 587 with STARTTLS. The login is Monica's own Mailgun SMTP user.
+    MAIL_MAILER: smtp
+    MAIL_HOST: smtp.eu.mailgun.org
+    MAIL_PORT: '587'
+    MAIL_USERNAME: ${MAIL_USERNAME:?}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:?}
+    MAIL_FROM_ADDRESS: noreply-monica@coster.ch
+    MAIL_FROM_NAME: Monica
     MONICA_REGISTRATION_ENABLED: ${MONICA_REGISTRATION_ENABLED:-false}
     MONICA_SEARCH_ENGINE_INDEXING: 'false'
     MONICA_SELF_HOSTED: 'true'
@@ -89,7 +96,7 @@ services:
       monica:
         condition: service_healthy
     # Not on `servers`: nothing connects to it. It stays on the stack's default
-    # network, for outbound mail once SMTP is configured.
+    # network, for outbound mail (it sends the reminders).
 
 networks:
   servers:
