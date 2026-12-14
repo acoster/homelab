@@ -118,6 +118,11 @@ endpoints:
     url: https://m.coster.ch/readyz
     conditions: *http-healthy
     alerts: *alert
+  - name: monica
+    group: cloudy
+    url: https://monica.coster.ch/up
+    conditions: *http-healthy
+    alerts: *alert
 
   # 3D printing services/devices
   - name: bambuddy

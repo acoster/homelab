@@ -5,12 +5,12 @@ Written from the repo and the current setup, and tested in a restore drill
 
 ## 1. What runs where
 
-| Host      | Role                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------- |
-| raspberry | Edge and main dev host: Traefik, Authentik, CrowdSec, Technitium (DNS), Redis, apps, monitoring, doco-cd      |
-| framboesa | Second DNS, bytestash, homebridge, netbox, retroassembly, spoolman, bambu-connect, Gatus                      |
-| datengrab | Synology NAS (DSM): media stack, paperless, bricktracker, gyroidvault, kop                                    |
-| cloudy    | VPN exit node and GoToSocial (m.coster.ch; SQLite and media in `gotosocial/storage`, backed up by autorestic) |
+| Host      | Role                                                                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| raspberry | Edge and main dev host: Traefik, Authentik, CrowdSec, Technitium (DNS), Redis, apps, monitoring, doco-cd                                 |
+| framboesa | Second DNS, bytestash, homebridge, netbox, retroassembly, spoolman, bambu-connect, Gatus                                                 |
+| datengrab | Synology NAS (DSM): media stack, paperless, bricktracker, gyroidvault, kop                                                               |
+| cloudy    | VPN exit node, GoToSocial (m.coster.ch; SQLite and media in `gotosocial/storage`, backed up by autorestic) and Monica (monica.coster.ch) |
 
 Deployment is GitOps: each host runs doco-cd, which polls `main` every 30
 minutes and applies the stacks listed in `.doco-cd.<host>.yaml`. Secrets are
@@ -190,6 +190,7 @@ before every backup. Stop the service, restore, then start it.
 | netbox                           | `netbox.sql` (framboesa)           | same with `netbox-db`, user and database `netbox`                                                |
 | bytestash                        | `bytestash.bak` (framboesa)        | copy to `bytestash/snippets.db`                                                                  |
 | retroassembly                    | `retroassembly.bak` (framboesa)    | copy to `retroassembly/retroassembly.sqlite`                                                     |
+| monica                           | `monica.bak` (cloudy)              | copy to `monica/storage/database.sqlite`                                                         |
 | bricktracker                     | `bricktracker.bak` (datengrab)     | copy to `bricktracker/data/app.db`                                                               |
 | gyroidvault                      | `gyroidvault.bak` (datengrab)      | copy to `gyroidvault/gyroidvault.db`                                                             |
 | paperless-gpt                    | `paperless-gpt.bak` (datengrab)    | copy to `paperless-gpt/db/modification_history.db`                                               |
@@ -200,18 +201,19 @@ For every `.bak`, copy it over the live database file with the container stopped
 set the owner from the table below, then start the container. These are the owners
 (`uid:gid`) of the live files, read with `ls -ln`:
 
-| Service                                 | Owner           |
-| --------------------------------------- | --------------- |
-| homebox                                 | `0:0`           |
-| bytestash                               | `0:0`           |
-| retroassembly                           | `0:0`           |
-| bricktracker                            | `0:0`           |
-| gyroidvault                             | `0:0`           |
-| grafana                                 | `1000:1000`     |
-| paperless-gpt                           | `10001:10001`   |
-| jellyfin                                | `297536:297536` |
-| sonarr, radarr, prowlarr, lidarr        | `1028:100`      |
-| linkding (the whole `linkding/` folder) | `33:33`         |
+| Service                                     | Owner           |
+| ------------------------------------------- | --------------- |
+| homebox                                     | `0:0`           |
+| bytestash                                   | `0:0`           |
+| retroassembly                               | `0:0`           |
+| bricktracker                                | `0:0`           |
+| gyroidvault                                 | `0:0`           |
+| grafana                                     | `1000:1000`     |
+| monica (the whole `monica/storage/` folder) | `1000:1000`     |
+| paperless-gpt                               | `10001:10001`   |
+| jellyfin                                    | `297536:297536` |
+| sonarr, radarr, prowlarr, lidarr            | `1028:100`      |
+| linkding (the whole `linkding/` folder)     | `33:33`         |
 
 Files copied as root already end up as `0:0`. For the others, run
 `chown <owner> <file>` after copying (for linkding, `chown -R 33:33 linkding/`
