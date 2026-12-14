@@ -37,12 +37,15 @@ services:
       # existing one is usually 0644; Traefik disables the resolver in both cases.
       # Traefik creates acme.json here itself, with mode 0600.
       - ${DOCKER_DATA_DIR}/traefik:/letsencrypt
+      # The access log, for CrowdSec on the host (see hosts/cloudy/crowdsec).
+      # Rotated by hosts/cloudy/logrotate/traefik.
+      - ${DOCKER_DATA_DIR}/traefik-logs:/logs
     env_file:
       - ./.env
     networks:
       servers:
       socket-proxy:
-    # The access log sees every scanner on the internet; keep it bounded.
+    # Traefik's own log stays on stdout; keep it bounded.
     logging:
       driver: json-file
       options:
@@ -52,11 +55,14 @@ services:
       # Global configuration
       - '--global.checknewversion=false'
       - '--global.sendanonymoususage=false'
-      # Both logs go to stdout (`docker logs traefik`); nothing reads files here.
+      # Traefik's log goes to stdout (`docker logs traefik`). The access log
+      # goes to a file, which CrowdSec on the host reads (crowdsecurity/traefik
+      # parses the common format).
       - '--log.level=INFO'
       - '--log.format=common'
       - '--accesslog=true'
       - '--accesslog.format=common'
+      - '--accesslog.filepath=/logs/access.log'
 
       # Entrypoints & automatic HTTP -> HTTPS redirect
       - '--entrypoints.web.address=:80'

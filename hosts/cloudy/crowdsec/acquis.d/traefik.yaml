@@ -1,0 +1,15 @@
+# Traefik's access log, for CrowdSec installed on cloudy's host (the Debian
+# package, not a container). Bans go through the nftables firewall bouncer,
+# which hooks forward as well as input, so they reach Docker-published ports.
+#
+# Not installed by doco-cd: copy it into place, with the collections it needs,
+# and copy it again after changing it here.
+#
+#   sudo install -m 644 -o root -g root \
+#     /opt/homelab/hosts/cloudy/crowdsec/acquis.d/traefik.yaml /etc/crowdsec/acquis.d/traefik.yaml
+#   sudo cscli collections install crowdsecurity/traefik crowdsecurity/http-cve
+#   sudo systemctl reload crowdsec
+filenames:
+  - /var/lib/docker-data/traefik-logs/access.log
+labels:
+  type: traefik

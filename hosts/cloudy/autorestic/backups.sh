@@ -11,6 +11,7 @@ DOCKER_DATA_DIR=${DOCKER_DATA_DIR:-/var/lib/docker-data}
 OUTPUT_DIR=${DOCKER_DATA_DIR}/backups
 
 sqlite_backup "${DOCKER_DATA_DIR}/gotosocial/storage/sqlite.db" gotosocial.bak
+sqlite_backup "${DOCKER_DATA_DIR}/monica/storage/database.sqlite" monica.bak
 
 dpkg --get-selections > "${OUTPUT_DIR}/installed_packages.txt"
 

@@ -13,13 +13,13 @@ I should know better. That is not a defence.
 
 ## What's in here
 
-| Host        | What it is           | What it does                                                                |
-| ----------- | -------------------- | --------------------------------------------------------------------------- |
-| `raspberry` | A Raspberry Pi       | Edge proxy, auth, DNS, monitoring, and most of my questionable life choices |
-| `framboesa` | Another Raspberry Pi | Second DNS, so that one Pi dying is merely an annoyance, and NetBox         |
-| `datengrab` | A Synology NAS       | Media, paperless, and everything that needs more disk than sense            |
-| `cloudy`    | A VPS                | VPN exit node, and GoToSocial so the family can post from somewhere else    |
-| `wolke`     | Another VPS          | Stuff                                                                       |
+| Host        | What it is           | What it does                                                                     |
+| ----------- | -------------------- | -------------------------------------------------------------------------------- |
+| `raspberry` | A Raspberry Pi       | Edge proxy, auth, DNS, monitoring, and most of my questionable life choices      |
+| `framboesa` | Another Raspberry Pi | Second DNS, so that one Pi dying is merely an annoyance, and NetBox              |
+| `datengrab` | A Synology NAS       | Media, paperless, and everything that needs more disk than sense                 |
+| `cloudy`    | A VPS                | VPN exit node, GoToSocial so the family can post from somewhere else, and Monica |
+| `wolke`     | Another VPS          | Stuff                                                                            |
 
 Every host runs [doco-cd](https://github.com/kimdre/doco-cd), which polls `main`
 every 30 minutes and deploys whatever it finds. That is GitOps: I push a typo

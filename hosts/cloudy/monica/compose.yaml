@@ -1,0 +1,97 @@
+name: monica
+
+# Monica (personal CRM), from the `main` branch while 5.0 is under active
+# development. On cloudy rather than a Pi because upstream only builds `main`
+# for amd64. Apache variant: it serves HTTP itself, so no nginx next to it.
+#
+# SQLite rather than MariaDB: cloudy has ~2 GB of RAM and one user does not
+# need a database server. The database lives in storage/ next to uploads.
+# cloudy's autorestic/backups.sh copies it with `sqlite3 .backup` (restic
+# skips *.sqlite), and the rest of storage/ goes to restic as is.
+#
+# Before the first deploy, the data directory must exist and belong to the
+# image's user (uid 1000); Docker would otherwise create it root-owned:
+#   sudo install -d -o 1000 -g 1000 /var/lib/docker-data/monica/storage
+#
+# Registration is closed. To create the first account, open it for one start
+# from the stack folder, sign up, then start it again without the override (the
+# next doco-cd poll does that too):
+#   MONICA_REGISTRATION_ENABLED=true sops exec-env secrets.enc.env 'docker compose up -d monica'
+#   docker exec monica php artisan monica:make-administrator --email ...
+#   sops exec-env secrets.enc.env 'docker compose up -d monica'
+
+x-monica: &monica
+  image: ghcr.io/monicahq/monica:main-apache@sha256:3ef3b955fea0f7135875156f767ddd66419eeb9bcf619f5785012428a912dc9c
+  restart: unless-stopped
+  init: true
+  volumes:
+    - ${DOCKER_DATA_DIR}/monica/storage:/var/www/html/storage
+  environment:
+    APP_ENV: production
+    APP_DEBUG: 'false'
+    APP_URL: https://monica.coster.ch
+    APP_KEY: ${MONICA_APP_KEY:?}
+    # Only Traefik reaches the container, over the `servers` bridge.
+    APP_TRUSTED_PROXIES: 172.16.0.0/12
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /var/www/html/storage/database.sqlite
+    # One user: run jobs inline rather than keeping a queue worker in memory.
+    QUEUE_CONNECTION: sync
+    CACHE_STORE: database
+    SESSION_DRIVER: database
+    # Emails (reminders) go to the log until SMTP is set up.
+    MAIL_MAILER: log
+    MONICA_REGISTRATION_ENABLED: ${MONICA_REGISTRATION_ENABLED:-false}
+    MONICA_SEARCH_ENGINE_INDEXING: 'false'
+    MONICA_SELF_HOSTED: 'true'
+    MONICA_SUPPORT_ENABLED: 'false'
+    MONICA_CHANGELOG_ENABLED: 'false'
+    MONICA_PHOTO_MAX_SIDE_IN_PIXELS: '2560'
+  env_file:
+    - ./.env
+
+services:
+  monica:
+    <<: *monica
+    x-auth: app # own login, registration closed
+    container_name: monica
+    # Migrations and caches run in the entrypoint on every start, so the first
+    # start (and the first after an update) takes a while.
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - exit((int) ! @file_get_contents('http://127.0.0.1/up'));
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+    networks:
+      servers:
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.monica.rule: Host(`monica.coster.ch`)
+      traefik.http.routers.monica.entrypoints: https
+      traefik.http.services.monica.loadbalancer.server.port: '80'
+    stop_grace_period: 30s
+
+  # Scheduled tasks (reminders and housekeeping): `schedule:work` runs the
+  # scheduler every minute. It skips the entrypoint's setup, so it waits for
+  # the app to have migrated the database.
+  monica-cron:
+    <<: *monica
+    container_name: monica-cron
+    command: ['cron.sh']
+    depends_on:
+      monica:
+        condition: service_healthy
+    # Not on `servers`: nothing connects to it. It stays on the stack's default
+    # network, for outbound mail once SMTP is configured.
+
+networks:
+  servers:
+    name: servers
+    external: true
