@@ -130,7 +130,8 @@ services:
       traefik.docker.network: servers
     command:
       - '-storageDataPath=/storage'
-      - '-retentionPeriod=3M'
+      - '-retentionPeriod=3y'
+      - '-dedup.minScrapeInterval=1ms'
       - '-promscrape.config=/etc/victoriametrics/scrape.yml'
       - '-promscrape.configCheckInterval=30s'
 
