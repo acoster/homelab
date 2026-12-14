@@ -256,7 +256,7 @@ services:
 
   neovac-collector:
     container_name: neovac-collector
-    image: ghcr.io/acoster/neovac-collector:0.1.0
+    image: ghcr.io/acoster/neovac-collector:0.1.1@sha256:b561f8767e8f25de16cd6927214a55598d4357cdf23d0f6229b5a16a941c6db2
     restart: unless-stopped
     environment:
       NEOVAC_EMAIL: ${NEOVAC_EMAIL}
