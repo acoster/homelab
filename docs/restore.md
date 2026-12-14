@@ -247,9 +247,28 @@ Services with their own backups, not covered by the dumps above:
 
 ## 7. Not backed up (and what to do instead)
 
-- **CrowdSec database:** regenerates. Re-add the Traefik bouncer with
-  `cscli bouncers add <name> -k "$CROWDSEC_LAPI_KEY"`. The config in `/opt/crowdsec`
-  is backed up; the `hub/` folder is re-downloaded at startup.
+- **CrowdSec database:** regenerates. The config in `/opt/crowdsec` is backed up;
+  the `hub/` folder is re-downloaded at startup.
+- **CrowdSec firewall bouncer (raspberry):** bans are enforced by
+  `crowdsec-firewall-bouncer-iptables`, installed on the host (not in Docker, not in
+  this repo). After the infra stack is up, run this on raspberry:
+  1. Install it from CrowdSec's apt repository:
+     `sudo apt install crowdsec-firewall-bouncer-iptables`.
+  2. Register it with the CrowdSec container and copy the key it prints:
+     `docker exec crowdsec cscli bouncers add <name>`.
+  3. In `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml` set
+     `mode: iptables`, `api_url: http://127.0.0.1:8989/` (the container's LAPI,
+     published only on localhost), `api_key: <the key from step 2>` and
+     `iptables_chains` to `INPUT` and `DOCKER-USER`. `DOCKER-USER` is what drops
+     banned IPs before they reach ports Docker publishes, such as Traefik's. Leave
+     IPv6 on.
+  4. `sudo systemctl restart crowdsec-firewall-bouncer`. Check that
+     `sudo iptables -S` shows `-A INPUT -j CROWDSEC_CHAIN` and
+     `-A DOCKER-USER -j CROWDSEC_CHAIN`, and that `docker exec crowdsec cscli bouncers list`
+     shows the bouncer with a recent last pull.
+
+  The key is not kept in this repo: register a new one when rebuilding.
+
 - **VictoriaMetrics, VictoriaLogs, Redis cache, Traefik logs:** history only.
 - **Redis users and routes:** Redis (raspberry) starts empty after a rebuild;
   traefik-kop on datengrab and framboesa republishes their routes into it (the
