@@ -43,6 +43,7 @@ locations:
           - "db.sqlite3-shm"
 
           # Ignore logs
+          - "/backup_source/bind_mounts/traefik-logs/**"
           - "*.log"
 
           # Ignore caches
