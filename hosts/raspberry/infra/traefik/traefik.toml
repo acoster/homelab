@@ -14,8 +14,6 @@
 
 [entryPoints.http]
   address = ":80"
-  [entryPoints.http.http]
-    middlewares = ["crowdsec@file"]
   [entryPoints.http.http.redirections.entryPoint]
     to = "https"
     scheme = "https"
@@ -25,7 +23,7 @@
   asDefault = true
   [entryPoints.https.http3]
   [entryPoints.https.http]
-    middlewares = ["crowdsec@file", "secure-headers@file"]
+    middlewares = ["secure-headers@file"]
 
   [entryPoints.https.http.tls]
   certResolver = "gcl"
@@ -56,10 +54,6 @@
   [certificatesResolvers.gcl.acme.dnsChallenge]
     provider = "cloudflare"
     resolvers = ["1.1.1.1:53", "1.0.0.1:53"]
-
-[experimental.plugins.crowdsec-bouncer]
-  moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-  version = "v1.8.4"
 
 # Served on the internal "traefik" entrypoint (:8080), which is not published
 # or routed; VictoriaMetrics scrapes traefik:8080 over the servers network.
