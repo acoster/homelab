@@ -254,6 +254,19 @@ services:
       traefik.http.routers.alloy-raspberry.service: alloy-raspberry-svc
       traefik.http.services.alloy-raspberry-svc.loadbalancer.server.port: 12345
 
+  neovac-collector:
+    container_name: neovac-collector
+    image: ghcr.io/acoster/neovac-collector:0.1.0
+    restart: unless-stopped
+    environment:
+      NEOVAC_EMAIL: ${NEOVAC_EMAIL}
+      NEOVAC_PASSWORD: ${NEOVAC_PASSWORD}
+      VM_URL: http://victoriametrics:8428
+    volumes:
+      - ${DOCKER_DATA_DIR}/neovac-collector:/data
+    networks:
+      servers:
+
 networks:
   servers:
     name: servers
