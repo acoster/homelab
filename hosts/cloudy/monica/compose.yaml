@@ -33,6 +33,12 @@ x-monica: &monica
     APP_KEY: ${MONICA_APP_KEY:?}
     # Only Traefik reaches the container, over the `servers` bridge.
     APP_TRUSTED_PROXIES: 172.16.0.0/12
+    # Setting this makes Monica refuse any Host but these and APP_URL's host
+    # (and its subdomains), which it adds itself. Left empty, it accepts any
+    # Host, and with the sync queue the reset and magic links in emails are
+    # built from the request (CVE-2026-26747 in 4.1.2). Traefik's Host() rule
+    # already stops that; this is the second line. 127.0.0.1 is the healthcheck.
+    APP_TRUSTED_HOSTS: '^127\.0\.0\.1$$'
     LOG_CHANNEL: stderr
     LOG_LEVEL: warning
     DB_CONNECTION: sqlite
@@ -83,6 +89,14 @@ services:
       traefik.http.routers.monica.rule: Host(`monica.coster.ch`)
       traefik.http.routers.monica.entrypoints: https
       traefik.http.services.monica.loadbalancer.server.port: '80'
+      # The image's Apache has mod_remoteip trust X-Real-IP from private
+      # ranges, so with Traefik's X-Real-Ip it sets REMOTE_ADDR to the client.
+      # Laravel then no longer sees Traefik in APP_TRUSTED_PROXIES, ignores
+      # X-Forwarded-Proto and takes the request for plain http (passkeys show
+      # as unavailable). Without the header, Laravel trusts Traefik and takes
+      # the client address from X-Forwarded-For.
+      traefik.http.routers.monica.middlewares: monica-no-real-ip
+      traefik.http.middlewares.monica-no-real-ip.headers.customrequestheaders.X-Real-Ip: ''
     stop_grace_period: 30s
 
   # Scheduled tasks (reminders and housekeeping): `schedule:work` runs the
