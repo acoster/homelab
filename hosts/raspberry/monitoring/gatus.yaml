@@ -112,6 +112,35 @@ endpoints:
       - "[BODY] == OK"
     alerts: *alert
 
+  # Certificates: one check per certificate Traefik serves. Traefik renews
+  # Let's Encrypt certificates when 30 days are left, so 14 days left means
+  # renewals have been failing for over two weeks, with two weeks to fix it.
+  # Both outages on 2026-12-15 ended in Traefik's self-signed certificate,
+  # and raspberry's renewals had been failing unnoticed.
+  - name: cert-h-coster-ch
+    group: certificates
+    # The *.h.coster.ch wildcard on raspberry (DNS challenge via Cloudflare).
+    url: https://auth.h.coster.ch
+    interval: 1h
+    conditions:
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts: *alert
+  - name: cert-m-coster-ch
+    group: certificates
+    # cloudy issues one certificate per hostname (HTTP challenge).
+    url: https://m.coster.ch/readyz
+    interval: 1h
+    conditions:
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts: *alert
+  - name: cert-monica-coster-ch
+    group: certificates
+    url: https://monica.coster.ch/up
+    interval: 1h
+    conditions:
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts: *alert
+
   # cloudy (VPS)
   - name: gotosocial
     group: cloudy
