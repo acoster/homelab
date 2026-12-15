@@ -42,6 +42,9 @@ services:
       # A directory, not a file: a missing file bind-mounts as a directory, and an
       # existing one is usually 0644; Traefik disables the resolver in both cases.
       # Traefik creates acme.json here itself, with mode 0600.
+      # Traefik runs with cap_drop: ALL, so root in the container cannot bypass
+      # file permissions: this directory and acme.json must be owned by root
+      # (0:0). Otherwise the resolver is skipped with "permission denied".
       - ${DOCKER_DATA_DIR}/traefik:/letsencrypt
       # The access log, for CrowdSec on the host (see hosts/cloudy/crowdsec).
       # Rotated by hosts/cloudy/logrotate/traefik.
