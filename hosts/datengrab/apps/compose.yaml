@@ -55,6 +55,8 @@ services:
     container_name: gyroidvault
     image: ghcr.io/teecodedev/gyroidvault:v2.5.0@sha256:0c29f6a06247201ffb9e71ef8b108aa725e17a8759fccb97a9101a7e86f7c3ee
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     ports:
       - '${HOST_IP:?}:4000:3000/tcp'
     volumes:

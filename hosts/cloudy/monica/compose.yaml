@@ -78,6 +78,8 @@ x-monica: &monica
 
 services:
   monica:
+    security_opt:
+      - no-new-privileges:true
     <<: *monica
     x-auth: app # own login, registration closed
     container_name: monica
