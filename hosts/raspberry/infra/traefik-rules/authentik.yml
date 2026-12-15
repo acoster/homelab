@@ -17,11 +17,27 @@ http:
           - X-authentik-meta-provider
           - X-authentik-meta-app
           - X-authentik-meta-version
+    # ipAllowList has no exclusions, so the ranges are spelled out:
+    # - 192.168.1.0/24 without .0 and .1. Port-forwarded traffic from the
+    #   internet arrives from the router's 192.168.1.1, so allowing it would
+    #   let anyone in (the same reason the -local routers add
+    #   !ClientIP(`192.168.1.1`)).
+    # - Containers on the servers network: Docker hands out 172.18.1.0/24
+    #   (ip_range in doco-cd/compose.yaml), plus authentik_rac's fixed address.
+    #   Not all of 172.16.0.0/12: that covers every bridge and its gateway,
+    #   which is the source address of anything Docker proxies.
     lan-only:
       ipAllowList:
         sourceRange:
-          - "192.168.1.0/24"
+          - "192.168.1.2/31"
+          - "192.168.1.4/30"
+          - "192.168.1.8/29"
+          - "192.168.1.16/28"
+          - "192.168.1.32/27"
+          - "192.168.1.64/26"
+          - "192.168.1.128/25"
           - "192.168.7.0/24"
-          - "172.16.0.0/12"
+          - "172.18.1.0/24"
+          - "172.18.0.253/32"
           - "127.0.0.1/32"
           - "2a02:0169:4bce::/48"
