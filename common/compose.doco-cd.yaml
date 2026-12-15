@@ -1,6 +1,6 @@
 # Shared base service for hosts/*/doco-cd/compose.yaml (via `extends`).
-# Not a stack on its own. Host files add POLL_CONFIG (their target), ports,
-# networks and labels. The file name starts with "compose" so Renovate's
+# Not a stack on its own. Host files add POLL_CONFIG (their target), ports
+# and networks. The file name starts with "compose" so Renovate's
 # docker-compose manager keeps updating the image below.
 
 services:
@@ -39,7 +39,8 @@ services:
       SELF_UPDATE_ENABLED: 'true'
       MAX_CONCURRENT_DEPLOYMENTS: 1
       GIT_AUTH_TOKEN: ${GIT_AUTH_TOKEN}
-      WEBHOOK_SECRET: ${WEBHOOK_TOKEN}
+      # No WEBHOOK_SECRET: without it doco-cd does not serve /v1/webhook at
+      # all. Deploys come from polling (POLL_CONFIG in each host's file).
       APPRISE_API_URL: http://apprise:8000/notify
       APPRISE_NOTIFY_LEVEL: failure
       APPRISE_NOTIFY_URLS: ${APPRISE_NOTIFY_URLS}

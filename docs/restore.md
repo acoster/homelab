@@ -59,7 +59,7 @@ Everything else depends on these. Check that you have an offline copy of each.
    the backup it unlocks. An emergency SSH key is also kept in 1Password and is known
    to work with both rsync.net and datengrab. The SSH config is stored separately in
    a safe place too, and is short enough to rewrite by hand if needed.
-5. **`GIT_AUTH_TOKEN` and `WEBHOOK_TOKEN`** for doco-cd are in
+5. **`GIT_AUTH_TOKEN`** for doco-cd is in
    `hosts/<host>/doco-cd/secrets.enc.env`.
 
 ## 3. Where the backups are
