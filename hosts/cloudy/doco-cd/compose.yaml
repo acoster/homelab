@@ -25,6 +25,8 @@ services:
       # No `tls` label: a router with its own TLS section does not inherit the
       # https entrypoint's certresolver, so no certificate would be requested.
       traefik.http.routers.hook-cloudy.entrypoints: https
+      # Only GitHub's webhook addresses; see .github/scripts/github_hooks.py.
+      traefik.http.routers.hook-cloudy.middlewares: github-hooks@file
       traefik.http.services.hook-cloudy.loadbalancer.server.port: '80'
 
 networks:

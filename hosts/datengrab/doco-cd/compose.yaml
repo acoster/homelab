@@ -24,4 +24,6 @@ services:
       traefik.enable: 'true'
       traefik.http.routers.gancho-datengrab.rule: Host(`${WEBHOOK_HOST}.${DOMAIN}`)
       traefik.http.routers.gancho-datengrab.entrypoints: https
+      # Only GitHub's webhook addresses; see .github/scripts/github_hooks.py.
+      traefik.http.routers.gancho-datengrab.middlewares: github-hooks@file
       traefik.http.services.gancho-datengrab.loadbalancer.server.port: '9000'
