@@ -51,6 +51,7 @@
 [certificatesResolvers.gcl.acme]
   email = "alex@coster.ch"
   storage = "/var/run/acme/acme.json"
+  keyType = "EC384"
   [certificatesResolvers.gcl.acme.dnsChallenge]
     provider = "cloudflare"
     resolvers = ["1.1.1.1:53", "1.0.0.1:53"]
