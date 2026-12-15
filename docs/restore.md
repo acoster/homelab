@@ -25,8 +25,12 @@ The setup also depends on rules in the UniFi zone-based firewall, which are not
 in this repo:
 
 - Allow DNS (TCP/UDP 53, TCP 853) from the Servers network (VLAN 5) to External.
+- Allow DNS (TCP/UDP 53) from raspberry (192.168.1.212) to External, so
+  Traefik's ACME DNS challenge can query 1.1.1.1 and 1.0.0.1 (the `resolvers`
+  in `traefik.toml`). Without it, issuing and renewing the `*.h.coster.ch`
+  certificate times out, which only shows up when a certificate is due.
 - Block DNS (TCP/UDP 53, TCP 853) from every other Internal network to External,
-  so clients have to use Technitium. The allow sits above the block.
+  so clients have to use Technitium. Both allows sit above the block.
 - Allow 192.168.5.201 to 192.168.1.212 on TCP 443, so Technitium on raspberry can
   reach Authentik for its OIDC login.
 
@@ -287,7 +291,13 @@ Services with their own backups, not covered by the dumps above:
 - **Gatus history** on both Pis: history only. The config is in git.
 - **Raw Postgres and MariaDB data folders:** the dumps replace them.
 - **Certificates:** `traefik/acme.json` is gitignored but is inside the data
-  backup. If it is lost, Traefik re-issues through the Cloudflare DNS challenge.
+  backup. If it is lost, Traefik re-issues it, through the Cloudflare DNS
+  challenge on raspberry and the HTTP challenge on cloudy. Traefik runs with
+  `cap_drop: ALL`, so after restoring, the `traefik` data directory and
+  `acme.json` must be owned by root, or Traefik logs "permission denied" and
+  serves its self-signed certificate. To fix it:
+
+         sudo chown -R root:root /var/lib/docker-data/traefik
 
 ## 8. Practising
 
