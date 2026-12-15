@@ -89,6 +89,14 @@ services:
       traefik.http.routers.monica.rule: Host(`monica.coster.ch`)
       traefik.http.routers.monica.entrypoints: https
       traefik.http.services.monica.loadbalancer.server.port: '80'
+      # The image's Apache has mod_remoteip trust X-Real-IP from private
+      # ranges, so with Traefik's X-Real-Ip it sets REMOTE_ADDR to the client.
+      # Laravel then no longer sees Traefik in APP_TRUSTED_PROXIES, ignores
+      # X-Forwarded-Proto and takes the request for plain http (passkeys show
+      # as unavailable). Without the header, Laravel trusts Traefik and takes
+      # the client address from X-Forwarded-For.
+      traefik.http.routers.monica.middlewares: monica-no-real-ip
+      traefik.http.middlewares.monica-no-real-ip.headers.customrequestheaders.X-Real-Ip: ''
     stop_grace_period: 30s
 
   # Scheduled tasks (reminders and housekeeping): `schedule:work` runs the
