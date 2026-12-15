@@ -25,6 +25,12 @@ services:
     container_name: 'traefik'
     image: traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE # :80 and :443
     ports:
       - '80:80/tcp'
       - '80:80/udp'
