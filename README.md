@@ -22,7 +22,7 @@ I should know better. That is not a defence.
 | `wolke`     | Another VPS          | Stuff                                                                            |
 
 Every host runs [doco-cd](https://github.com/kimdre/doco-cd), which polls `main`
-every 30 minutes and deploys whatever it finds. That is GitOps: I push a typo
+every 5 minutes and deploys whatever it finds. That is GitOps: I push a typo
 to `main`, and a robot installs it across the house on a schedule. The
 `.doco-cd.<host>.yaml` files say which stack goes where.
 

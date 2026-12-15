@@ -12,7 +12,7 @@ Written from the repo and the current setup, and tested in a restore drill
 | datengrab | Synology NAS (DSM): media stack, paperless, bricktracker, gyroidvault, kop                                                               |
 | cloudy    | VPN exit node, GoToSocial (m.coster.ch; SQLite and media in `gotosocial/storage`, backed up by autorestic) and Monica (monica.coster.ch) |
 
-Deployment is GitOps: each host runs doco-cd, which polls `main` every 30
+Deployment is GitOps: each host runs doco-cd, which polls `main` every 5
 minutes and applies the stacks listed in `.doco-cd.<host>.yaml`. Secrets are
 `*.enc.env` files (sops + age). `$DOCKER_DATA_DIR` is `/var/lib/docker-data` on
 raspberry and framboesa, `/volume1/docker` on datengrab.
@@ -143,7 +143,7 @@ On a working host, use the autorestic container instead:
 
     Because doco-cd carries `SOPS_AGE_KEY` and `GIT_AUTH_TOKEN`, it takes over from
     here. On startup it pulls the latest `main` and updates the containers of every
-    stack in `.doco-cd.<host>.yaml`, so you don't wait for the 30-minute poll.
+    stack in `.doco-cd.<host>.yaml`, so you don't wait for the 5-minute poll.
     Restarting doco-cd triggers the same run at any time.
 
 8.  Once the stacks are up, restore the databases (section 6). The dump restores

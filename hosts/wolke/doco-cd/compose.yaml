@@ -16,5 +16,5 @@ services:
       POLL_CONFIG: |
         - url: https://github.com/acoster/homelab.git
           reference: main
-          interval: 1800
+          interval: 300
           target: wolke
