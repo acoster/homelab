@@ -7,12 +7,11 @@ services:
       service: apprise
 
   doco-cd:
-    x-auth: api-key # webhook secret
     extends:
       file: ../../../common/compose.doco-cd.yaml
       service: doco-cd
+    # Polling only: no Traefik router or published port for the webhook.
     ports:
-      - '${HOST_IP:?}:9000:80'
       - '${HOST_IP:?}:9120:9120'
     environment:
       POLL_CONFIG: |
@@ -20,8 +19,3 @@ services:
           reference: main
           interval: 1800
           target: framboesa
-    labels:
-      traefik.enable: 'true'
-      traefik.http.routers.wh-framboesa.rule: Host(`${WEBHOOK_HOST}.${DOMAIN}`)
-      traefik.http.routers.wh-framboesa.entrypoints: https
-      traefik.http.services.wh-framboesa.loadbalancer.server.port: '9000'

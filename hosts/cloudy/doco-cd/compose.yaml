@@ -7,10 +7,10 @@ services:
       service: apprise
 
   doco-cd:
-    x-auth: api-key # webhook secret
     extends:
       file: ../../../common/compose.doco-cd.yaml
       service: doco-cd
+    # Polling only: no Traefik router or published port for the webhook.
     environment:
       POLL_CONFIG: |
         - url: https://github.com/acoster/homelab.git
@@ -19,13 +19,6 @@ services:
           target: cloudy
     networks:
       servers:
-    labels:
-      traefik.enable: 'true'
-      traefik.http.routers.hook-cloudy.rule: Host(`${WEBHOOK_HOST}`)
-      # No `tls` label: a router with its own TLS section does not inherit the
-      # https entrypoint's certresolver, so no certificate would be requested.
-      traefik.http.routers.hook-cloudy.entrypoints: https
-      traefik.http.services.hook-cloudy.loadbalancer.server.port: '80'
 
 networks:
   servers:
