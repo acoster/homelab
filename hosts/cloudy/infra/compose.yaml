@@ -49,8 +49,6 @@ services:
       # The access log, for CrowdSec on the host (see hosts/cloudy/crowdsec).
       # Rotated by hosts/cloudy/logrotate/traefik.
       - ${DOCKER_DATA_DIR}/traefik-logs:/logs
-      # Generated middlewares (github-hooks.yml), read by the file provider.
-      - ./traefik-rules:/rules:ro
     env_file:
       - ./.env
     networks:
@@ -92,10 +90,6 @@ services:
       - '--certificatesresolvers.letsencrypt.acme.keytype=EC384'
       - '--certificatesresolvers.letsencrypt.acme.httpchallenge=true'
       - '--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web'
-
-      # File provider: generated middlewares, such as github-hooks
-      - '--providers.file.directory=/rules'
-      - '--providers.file.watch=true'
 
       # Docker Provider
       - '--providers.docker=true'
