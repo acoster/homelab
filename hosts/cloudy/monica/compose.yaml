@@ -33,6 +33,12 @@ x-monica: &monica
     APP_KEY: ${MONICA_APP_KEY:?}
     # Only Traefik reaches the container, over the `servers` bridge.
     APP_TRUSTED_PROXIES: 172.16.0.0/12
+    # Setting this makes Monica refuse any Host but these and APP_URL's host
+    # (and its subdomains), which it adds itself. Left empty, it accepts any
+    # Host, and with the sync queue the reset and magic links in emails are
+    # built from the request (CVE-2026-26747 in 4.1.2). Traefik's Host() rule
+    # already stops that; this is the second line. 127.0.0.1 is the healthcheck.
+    APP_TRUSTED_HOSTS: '^127\.0\.0\.1$$'
     LOG_CHANNEL: stderr
     LOG_LEVEL: warning
     DB_CONNECTION: sqlite
