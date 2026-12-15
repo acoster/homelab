@@ -12,6 +12,8 @@ name: media
 
 services:
   lidarr:
+    security_opt:
+      - no-new-privileges:true
     <<: *media-service
     x-auth: api-key # the -api router; the UI is behind authentik
     container_name: lidarr
@@ -44,6 +46,10 @@ services:
     container_name: jellyfin
     image: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     volumes:
       - ${DOCKER_DATA_DIR}/jellyfin/cache:/cache
       - ${DOCKER_DATA_DIR}/jellyfin/config:/config
@@ -79,6 +85,8 @@ services:
     user: '297536:297536'
 
   prowlarr:
+    security_opt:
+      - no-new-privileges:true
     <<: *media-service
     x-auth: api-key # the -api router; the UI is behind authentik
     container_name: prowlarr
@@ -105,6 +113,8 @@ services:
       traefik.http.services.prowlarr-svc.loadbalancer.server.port: '9696'
 
   radarr:
+    security_opt:
+      - no-new-privileges:true
     <<: *media-service
     x-auth: api-key # the -api router; the UI is behind authentik
     container_name: radarr
@@ -133,6 +143,8 @@ services:
       traefik.http.services.radarr-svc.loadbalancer.server.port: '7878'
 
   sabnzbd:
+    security_opt:
+      - no-new-privileges:true
     <<: *media-service
     x-auth: api-key # the -api router; the UI is behind authentik
     container_name: sabnzbd
@@ -157,6 +169,8 @@ services:
       traefik.http.services.sabnzbd-svc.loadBalancer.server.port: '3128'
 
   sonarr:
+    security_opt:
+      - no-new-privileges:true
     <<: *media-service
     x-auth: api-key # the -api router; the UI is behind authentik
     container_name: sonarr

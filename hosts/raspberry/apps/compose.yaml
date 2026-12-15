@@ -6,6 +6,8 @@ services:
     container_name: bambuddy
     image: ghcr.io/maziggy/bambuddy:1.4.1b1-arm64@sha256:ecf4ff6bc0e8df91fce5d0890e7d203a0b7c3f9efb981d35cc82012735873d8a
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ${DOCKER_DATA_DIR}/bambuddy/data:/app/data
       - ${DOCKER_DATA_DIR}/bambuddy/logs:/app/logs
@@ -29,6 +31,8 @@ services:
     container_name: hass
     image: ghcr.io/home-assistant/home-assistant:2026.12.2@sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ${DOCKER_DATA_DIR}/hass/config:/config
       - /run/dbus:/run/dbus:ro
@@ -59,6 +63,8 @@ services:
     container_name: homebox
     image: ghcr.io/sysadminsmedia/homebox:0.27.1@sha256:9d0b64776c694f018c0ca06faf52105a33ca376024f46bb58e6ab0e2b728bb61
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ${DOCKER_DATA_DIR}/homebox:/data
     environment:
@@ -84,6 +90,8 @@ services:
     container_name: linkding
     image: sissbruecker/linkding:1.47.0@sha256:e35cb50e0581178f245125ffaa909c565416c94c9f22ace305a7d234a4345522
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ${DOCKER_DATA_DIR}/linkding:/etc/linkding/data
     environment:
@@ -118,6 +126,10 @@ services:
     container_name: miniflux
     image: miniflux/miniflux:2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       miniflux-db:
         condition: service_healthy

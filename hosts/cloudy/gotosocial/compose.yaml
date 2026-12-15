@@ -27,6 +27,10 @@ services:
     container_name: gotosocial
     image: superseriousbusiness/gotosocial:0.22.6@sha256:6bf55df3624400b791f33a18eceb4aa6405cefc1f2fdadd1b0092653fdc55aea
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     user: '1000:1000'
     volumes:
       - ${DOCKER_DATA_DIR}/gotosocial/storage:/gotosocial/storage
