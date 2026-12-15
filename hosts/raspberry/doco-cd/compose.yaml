@@ -9,25 +9,18 @@ services:
       servers:
 
   doco-cd:
-    x-auth: api-key # webhook secret
     extends:
       file: ../../../common/compose.doco-cd.yaml
       service: doco-cd
+    # Polling only: no Traefik router or published port for the webhook.
     environment:
       POLL_CONFIG: |
         - url: https://github.com/acoster/homelab.git
           reference: main
-          interval: 1800
+          interval: 300
           target: raspberry
     networks:
       servers:
-    labels:
-      traefik.enable: 'true'
-      traefik.http.routers.hook-raspberry.rule: Host(`${WEBHOOK_HOST}.${DOMAIN}`)
-      traefik.http.routers.hook-raspberry.entrypoints: https
-      # Only GitHub's webhook addresses; see .github/scripts/github_hooks.py.
-      traefik.http.routers.hook-raspberry.middlewares: github-hooks@file
-      traefik.http.services.hook-raspberry.loadbalancer.server.port: '80'
 
 networks:
   # Owned by this stack so doco-cd can bootstrap a blank host on its own. The other
