@@ -24,4 +24,6 @@ services:
       traefik.enable: 'true'
       traefik.http.routers.wh-framboesa.rule: Host(`${WEBHOOK_HOST}.${DOMAIN}`)
       traefik.http.routers.wh-framboesa.entrypoints: https
+      # Only GitHub's webhook addresses; see .github/scripts/github_hooks.py.
+      traefik.http.routers.wh-framboesa.middlewares: github-hooks@file
       traefik.http.services.wh-framboesa.loadbalancer.server.port: '9000'

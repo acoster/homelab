@@ -25,6 +25,8 @@ services:
       traefik.enable: 'true'
       traefik.http.routers.hook-raspberry.rule: Host(`${WEBHOOK_HOST}.${DOMAIN}`)
       traefik.http.routers.hook-raspberry.entrypoints: https
+      # Only GitHub's webhook addresses; see .github/scripts/github_hooks.py.
+      traefik.http.routers.hook-raspberry.middlewares: github-hooks@file
       traefik.http.services.hook-raspberry.loadbalancer.server.port: '80'
 
 networks:
