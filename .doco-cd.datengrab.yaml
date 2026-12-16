@@ -6,7 +6,6 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
 ---
 name: apps
 working_dir: hosts/datengrab/apps
@@ -15,7 +14,6 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
 ---
 name: media
 working_dir: hosts/datengrab/media
@@ -24,7 +22,6 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
 ---
 name: paperless
 working_dir: hosts/datengrab/paperless
@@ -33,7 +30,6 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
 # paperless-server is slow to start after a Synology reboot (disks and MariaDB
 # are still busy). doco-cd waits this long (seconds) for healthy services.
 timeout: 600
@@ -45,7 +41,6 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
 ---
 name: doco-cd
 working_dir: hosts/datengrab/doco-cd
@@ -54,4 +49,3 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$

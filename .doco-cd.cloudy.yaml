@@ -6,7 +6,6 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
 ---
 name: doco-cd
 working_dir: hosts/cloudy/doco-cd
@@ -15,7 +14,6 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
 ---
 name: gotosocial
 working_dir: hosts/cloudy/gotosocial
@@ -23,7 +21,6 @@ compose_files:
   - compose.yaml
 env_files:
   - .env
-webhook_filter: ^refs/heads/main$
 ---
 name: monica
 working_dir: hosts/cloudy/monica
@@ -32,4 +29,3 @@ compose_files:
 env_files:
   - .env
   - secrets.enc.env
-webhook_filter: ^refs/heads/main$
