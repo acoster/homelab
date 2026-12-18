@@ -251,8 +251,9 @@ Services with their own backups, not covered by the dumps above:
 
 ## 7. Not backed up (and what to do instead)
 
-- **CrowdSec database:** regenerates. The config in `/opt/crowdsec` is backed up;
-  the `hub/` folder is re-downloaded at startup.
+- **CrowdSec database:** regenerates. The config is backed up (`/opt/crowdsec`
+  on raspberry, `crowdsec/config` under `$DOCKER_DATA_DIR` on cloudy); the
+  `hub/` folder is re-downloaded at startup.
 - **CrowdSec firewall bouncer (raspberry):** bans are enforced by
   `crowdsec-firewall-bouncer-iptables`, installed on the host (not in Docker, not in
   this repo). After the infra stack is up, run this on raspberry:
@@ -272,6 +273,20 @@ Services with their own backups, not covered by the dumps above:
      shows the bouncer with a recent last pull.
 
   The key is not kept in this repo: register a new one when rebuilding.
+
+- **CrowdSec firewall bouncer (cloudy):** the same idea, with the nftables
+  bouncer. After the infra stack is up, run this on cloudy:
+  1. `sudo apt install crowdsec-firewall-bouncer-nftables` (CrowdSec's apt
+     repository).
+  2. `docker exec crowdsec cscli bouncers add <name>` and copy the key.
+  3. In `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml` set
+     `mode: nftables`, `api_url: http://127.0.0.1:8989/`, `api_key: <the key>`,
+     and make sure `nftables_hooks` lists both `input` and `forward`. `forward`
+     is what drops banned IPs before they reach ports Docker publishes. Leave
+     IPv6 on.
+  4. `sudo systemctl restart crowdsec-firewall-bouncer`. Check that
+     `sudo nft list ruleset` has CrowdSec chains on the input and forward hooks,
+     and that `docker exec crowdsec cscli bouncers list` shows a recent last pull.
 
 - **VictoriaMetrics, VictoriaLogs, Redis cache, Traefik logs:** history only.
 - **Redis users and routes:** Redis (raspberry) starts empty after a rebuild;

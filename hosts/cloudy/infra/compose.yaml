@@ -1,6 +1,38 @@
 name: infra
 
 services:
+  # Reads Traefik's access log and sshd's journal. Bans are enforced by the
+  # nftables firewall bouncer on the host (not in Docker, not in this repo),
+  # which talks to the LAPI published on localhost below; see docs/restore.md.
+  crowdsec:
+    container_name: crowdsec
+    image: crowdsecurity/crowdsec:v1.8.3-debian@sha256:311288f1ae7dd825de9cbcdd7c5ad2174b85c3caefc88d19202f693d74d6f5dc
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - '127.0.0.1:8989:8080'
+    volumes:
+      # The hub (config/hub) is re-downloaded from COLLECTIONS at start-up, and
+      # data/ only holds the database and GeoIP files; the backup skips both.
+      - ${DOCKER_DATA_DIR}/crowdsec/config:/etc/crowdsec
+      - ${DOCKER_DATA_DIR}/crowdsec/data:/var/lib/crowdsec/data
+      - ./crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
+      - ${DOCKER_DATA_DIR}/traefik-logs:/var/log/traefik:ro
+      # journalctl needs the host's journal (persistent under /var/log/journal,
+      # volatile under /run/log/journal) and its machine id.
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+    environment:
+      COLLECTIONS: 'crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/sshd'
+      ENROLL_KEY: ${ENROLL_KEY}
+      ENROLL_INSTANCE_NAME: ${ENROLL_INSTANCE_NAME}
+    env_file:
+      - ./.env
+    labels:
+      traefik.enable: 'false'
+
   # The only container with the Docker socket. Traefik is internet-facing, so it
   # talks to this filter instead: it may list/inspect containers and watch
   # events (GET only), and nothing else. A `:ro` socket mount would not stop
@@ -46,7 +78,7 @@ services:
       # file permissions: this directory and acme.json must be owned by root
       # (0:0). Otherwise the resolver is skipped with "permission denied".
       - ${DOCKER_DATA_DIR}/traefik:/letsencrypt
-      # The access log, for CrowdSec on the host (see hosts/cloudy/crowdsec).
+      # The access log, read by the crowdsec service above.
       # Rotated by hosts/cloudy/logrotate/traefik.
       - ${DOCKER_DATA_DIR}/traefik-logs:/logs
     env_file:
@@ -65,7 +97,7 @@ services:
       - '--global.checknewversion=false'
       - '--global.sendanonymoususage=false'
       # Traefik's log goes to stdout (`docker logs traefik`). The access log
-      # goes to a file, which CrowdSec on the host reads (crowdsecurity/traefik
+      # goes to a file, which the crowdsec service reads (crowdsecurity/traefik
       # parses the common format).
       - '--log.level=INFO'
       - '--log.format=common'
