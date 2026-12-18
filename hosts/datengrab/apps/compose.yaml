@@ -26,7 +26,7 @@ services:
 
   bricktracker:
     container_name: bricktracker
-    image: gitea.baerentsen.space/frederikbaerentsen/bricktracker:1.4.3@sha256:091864ee80ee4969fa1e4640e707733c48fd3be6f810af684a977582508a146d
+    image: gitea.baerentsen.space/frederikbaerentsen/bricktracker:1.5.0@sha256:522a3534908eabf2c13bcbf94a63abfbbcd294a2ffed565fd049e2d4cbfb636a
     restart: unless-stopped
     ports:
       - '${HOST_IP:?}:3333:3333'
