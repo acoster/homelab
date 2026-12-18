@@ -1,0 +1,7 @@
+# sshd on the host, from the host's journal (mounted read-only, see
+# compose.yaml). Parsed by the crowdsecurity/sshd collection.
+source: journalctl
+journalctl_filter:
+  - "_SYSTEMD_UNIT=ssh.service"
+labels:
+  type: syslog

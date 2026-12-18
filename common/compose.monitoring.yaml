@@ -2,6 +2,11 @@
 # Not a stack on its own. Host files add ports, networks, labels and any
 # host-specific volumes. The file name starts with "compose" so Renovate's
 # docker-compose manager keeps updating the images below.
+#
+# `name` only satisfies dclint: `extends` takes the services alone, so the
+# stacks that extend this file keep their own project names.
+
+name: common-monitoring
 
 services:
   cadvisor:

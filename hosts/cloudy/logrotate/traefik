@@ -7,8 +7,9 @@
 #   sudo logrotate -d /etc/logrotate.d/traefik   # dry run
 #
 # USR1 makes Traefik close and reopen the file, so nothing is lost while
-# rotating. CrowdSec follows access.log by name and picks up the new file. The
-# backup skips traefik-logs, so a week of history here is all there is.
+# rotating. CrowdSec (the crowdsec service in hosts/cloudy/infra) follows
+# access.log by name and picks up the new file. The backup skips traefik-logs,
+# so a week of history here is all there is.
 /var/lib/docker-data/traefik-logs/*.log {
     daily
     rotate 7

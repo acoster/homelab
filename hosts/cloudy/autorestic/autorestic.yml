@@ -47,6 +47,11 @@ locations:
 
           # Ignore logs
           - "/backup_source/bind_mounts/traefik-logs/**"
+
+          # CrowdSec: the hub is re-downloaded from COLLECTIONS at start-up, and
+          # data/ is the database and GeoIP files, which regenerate
+          - "/backup_source/bind_mounts/crowdsec/config/hub/**"
+          - "/backup_source/bind_mounts/crowdsec/data/**"
           - "*.log"
 
           # Ignore caches
