@@ -154,6 +154,8 @@ services:
     environment:
       PGID: '1000'
       COLLECTIONS: 'crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/unifi crowdsecurity/sshd firix/authentik'
+      ENROLL_KEY: ${ENROLL_KEY}
+      ENROLL_INSTANCE_NAME: ${ENROLL_INSTANCE_NAME}
     env_file:
       - ./.env
     networks:
