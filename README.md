@@ -90,3 +90,7 @@ datengrab repository can take hours).
 No. It is a single-user repo with a ruleset that consists of my own good
 intentions. Take what is useful, and if you find something wrong, you are
 probably right. I will be seeing it again at 3am anyway.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

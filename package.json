@@ -1,6 +1,7 @@
 {
   "name": "homelab",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Formatting and lint tooling only; nothing here is deployed.",
   "scripts": {
     "format": "dclint -r --fix . && prettier --write .",
