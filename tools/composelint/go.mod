@@ -2,7 +2,7 @@ module github.com/acoster/homelab/tools/composelint
 
 go 1.26.11
 
-require github.com/compose-spec/compose-go/v2 v2.17.0
+require github.com/compose-spec/compose-go/v2 v2.18.0
 
 require (
 	github.com/distribution/reference v0.5.0 // indirect
