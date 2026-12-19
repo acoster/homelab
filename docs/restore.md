@@ -11,7 +11,7 @@ Written from the repo and the current setup, and tested in a restore drill
 | framboesa | Second DNS, bytestash, homebridge, netbox, retroassembly, spoolman, bambu-connect, Gatus                                                 |
 | datengrab | Synology NAS (DSM): media stack, paperless, bricktracker, gyroidvault, kop                                                               |
 | cloudy    | VPN exit node, GoToSocial (m.coster.ch; SQLite and media in `gotosocial/storage`, backed up by autorestic) and Monica (monica.coster.ch) |
-| wolke     | n8n (n8n.coster.ch; SQLite in `$DOCKER_DATA_DIR/n8n`, not backed up yet) behind its own Traefik and CrowdSec                             |
+| wolke     | n8n (n8n.coster.ch; SQLite in `$DOCKER_DATA_DIR/n8n`, backed up by autorestic) behind its own Traefik and CrowdSec                       |
 
 Deployment is GitOps: each host runs doco-cd, which polls `main` every 5
 minutes and applies the stacks listed in `.doco-cd.<host>.yaml`. Secrets are
@@ -47,7 +47,8 @@ Everything else depends on these. Check that you have an offline copy of each.
    start doco-cd. The same key is also kept as a file for host scripts that call
    `sops exec-env` (backups, checks, manual compose commands):
    `/var/lib/docker-data/age_key` on raspberry and framboesa, and
-   `/var/services/homes/coster/.config/sops/age/keys.txt` on datengrab. The Pi key
+   `/var/services/homes/coster/.config/sops/age/keys.txt` on datengrab, and
+   `/root/.config/sops/age/keys.txt` (sops' default for root) on wolke. The Pi key
    files are inside the data backup, which you can only open with a key first. The
    datengrab file is not backed up. If a host key is lost, make a new key, put its
    public key in `.sops.yaml`, and run `sops updatekeys` on that host's files using
@@ -71,6 +72,7 @@ Everything else depends on these. Check that you have an offline copy of each.
 | raspberry | `rsyncnet:raspberry-backup`, `datengrab:pi_backups/raspberry` | 03:00                                  |
 | datengrab | `rsyncnet:datengrab-backup`, `hetzner:datengrab-backup`       | 05:00                                  |
 | cloudy    | `rsyncnet:cloudy-backup`, `hetzner:cloudy-backup`             | 03:00                                  |
+| wolke     | `hetzner:wolke-backup` (rsync.net to follow)                  | 03:00                                  |
 
 Retention: 7 daily, 4 weekly, 6 monthly. Each run first exports database dumps
 (section 6), then runs autorestic. Weekly `check.sh` runs verify repository
@@ -196,6 +198,7 @@ before every backup. Stop the service, restore, then start it.
 | bytestash                        | `bytestash.bak` (framboesa)        | copy to `bytestash/snippets.db`                                                                  |
 | retroassembly                    | `retroassembly.bak` (framboesa)    | copy to `retroassembly/retroassembly.sqlite`                                                     |
 | monica                           | `monica.bak` (cloudy)              | copy to `monica/storage/database.sqlite`                                                         |
+| n8n                              | `n8n.bak` (wolke)                  | copy to `n8n/database.sqlite`, delete any `database.sqlite-wal` and `-shm` next to it            |
 | bricktracker                     | `bricktracker.bak` (datengrab)     | copy to `bricktracker/data/app.db`                                                               |
 | gyroidvault                      | `gyroidvault.bak` (datengrab)      | copy to `gyroidvault/gyroidvault.db`                                                             |
 | paperless-gpt                    | `paperless-gpt.bak` (datengrab)    | copy to `paperless-gpt/db/modification_history.db`                                               |
@@ -215,6 +218,7 @@ set the owner from the table below, then start the container. These are the owne
 | gyroidvault                                 | `0:0`           |
 | grafana                                     | `1000:1000`     |
 | monica (the whole `monica/storage/` folder) | `1000:1000`     |
+| n8n (the whole `n8n/` folder)               | `1000:1000`     |
 | paperless-gpt                               | `10001:10001`   |
 | jellyfin                                    | `297536:297536` |
 | sonarr, radarr, prowlarr, lidarr            | `1028:100`      |

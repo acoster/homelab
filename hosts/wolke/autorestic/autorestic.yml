@@ -1,0 +1,58 @@
+version: 2
+
+# rsync.net (rsyncnet:wolke-backup) comes later, once the account is set up.
+# Its restic password is already in secrets.enc.env.
+backends:
+  hetzner:
+    type: sftp
+    path: "hetzner:wolke-backup"
+
+locations:
+  wolke-backup:
+    from:
+      - /backup_source
+    to:
+      - hetzner
+    hooks:
+      before:
+        - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}/start"'
+      success:
+        - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}"'
+      failure:
+        - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}/fail"'
+    forget: prune
+    cron: "0 3 * * *"
+    options:
+      forget:
+        keep-daily: 7
+        keep-weekly: 4
+        keep-monthly: 6
+      backup:
+        tag:
+          - wolke
+        exclude:
+          # Standard SQLite extensions
+          - "*.db"
+          - "*.db-wal"
+          - "*.db-shm"
+          - "*.sqlite"
+          - "*.sqlite-wal"
+          - "*.sqlite-shm"
+          # Django/Python specific SQLite names
+          - "db.sqlite3"
+          - "db.sqlite3-wal"
+          - "db.sqlite3-shm"
+
+          # Ignore logs
+          - "/backup_source/bind_mounts/traefik-logs/**"
+
+          # CrowdSec: the hub is re-downloaded from COLLECTIONS at start-up, and
+          # data/ is the database and GeoIP files, which regenerate
+          - "/backup_source/bind_mounts/crowdsec/config/hub/**"
+          - "/backup_source/bind_mounts/crowdsec/data/**"
+          - "*.log"
+
+          # Ignore caches
+          - "/**/__pycache__/**"
+          - "*.pyc"
+          - ".git"
