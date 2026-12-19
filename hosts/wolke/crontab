@@ -1,0 +1,2 @@
+43 4 * * * /opt/homelab/hosts/wolke/autorestic/backups.sh > /dev/null 2>&1
+37 10 * * 4 /opt/homelab/hosts/wolke/autorestic/check.sh > /dev/null 2>&1
