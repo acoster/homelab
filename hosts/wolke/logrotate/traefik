@@ -1,0 +1,24 @@
+# Rotates Traefik's access log on wolke (written by the traefik service in
+# hosts/wolke/infra). Not installed by doco-cd: copy it into place on the
+# host, and copy it again after changing it here.
+#
+#   sudo install -m 644 -o root -g root \
+#     /opt/homelab/hosts/wolke/logrotate/traefik /etc/logrotate.d/traefik
+#   sudo logrotate -d /etc/logrotate.d/traefik   # dry run
+#
+# USR1 makes Traefik close and reopen the file, so nothing is lost while
+# rotating. CrowdSec (the crowdsec service in hosts/wolke/infra) follows
+# access.log by name and picks up the new file. A week of history here is all
+# there is: when wolke gets backups, they should skip traefik-logs.
+/var/lib/docker-data/traefik-logs/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        docker kill --signal=USR1 traefik >/dev/null 2>&1 || true
+    endscript
+}

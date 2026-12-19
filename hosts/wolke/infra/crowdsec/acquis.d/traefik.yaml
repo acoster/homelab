@@ -1,0 +1,6 @@
+# Traefik's access log (the traefik service in compose.yaml), mounted at
+# /var/log/traefik. Parsed by the crowdsecurity/traefik collection.
+filenames:
+  - /var/log/traefik/access.log
+labels:
+  type: traefik

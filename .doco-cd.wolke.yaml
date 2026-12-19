@@ -7,3 +7,19 @@ env_files:
   - .env
   - secrets.enc.env
 webhook_filter: ^refs/heads/main$
+---
+name: infra
+working_dir: hosts/wolke/infra
+compose_files:
+  - compose.yaml
+env_files:
+  - .env
+  - secrets.enc.env
+---
+name: n8n
+working_dir: hosts/wolke/n8n
+compose_files:
+  - compose.yaml
+env_files:
+  - .env
+  - secrets.enc.env

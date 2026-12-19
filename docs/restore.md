@@ -11,6 +11,7 @@ Written from the repo and the current setup, and tested in a restore drill
 | framboesa | Second DNS, bytestash, homebridge, netbox, retroassembly, spoolman, bambu-connect, Gatus                                                 |
 | datengrab | Synology NAS (DSM): media stack, paperless, bricktracker, gyroidvault, kop                                                               |
 | cloudy    | VPN exit node, GoToSocial (m.coster.ch; SQLite and media in `gotosocial/storage`, backed up by autorestic) and Monica (monica.coster.ch) |
+| wolke     | n8n (n8n.coster.ch; SQLite in `$DOCKER_DATA_DIR/n8n`, not backed up yet) behind its own Traefik and CrowdSec                             |
 
 Deployment is GitOps: each host runs doco-cd, which polls `main` every 5
 minutes and applies the stacks listed in `.doco-cd.<host>.yaml`. Secrets are
@@ -287,6 +288,9 @@ Services with their own backups, not covered by the dumps above:
   4. `sudo systemctl restart crowdsec-firewall-bouncer`. Check that
      `sudo nft list ruleset` has CrowdSec chains on the input and forward hooks,
      and that `docker exec crowdsec cscli bouncers list` shows a recent last pull.
+
+- **CrowdSec firewall bouncer (wolke):** exactly as on cloudy above (nftables,
+  LAPI on `127.0.0.1:8989`).
 
 - **VictoriaMetrics, VictoriaLogs, Redis cache, Traefik logs:** history only.
 - **Redis users and routes:** Redis (raspberry) starts empty after a rebuild;

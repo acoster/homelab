@@ -18,3 +18,12 @@ services:
           reference: main
           interval: 300
           target: wolke
+    networks:
+      servers:
+
+# Creates the shared `servers` network that Traefik and the apps join, as on
+# cloudy. It is listed first in .doco-cd.wolke.yaml for that reason.
+networks:
+  servers:
+    name: servers
+    driver: bridge
