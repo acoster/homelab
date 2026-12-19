@@ -18,6 +18,12 @@ name: n8n
 # image's user (node, uid 1000); Docker would otherwise create it root-owned:
 #   sudo install -d -o 1000 -g 1000 /var/lib/docker-data/n8n
 #
+# Code nodes run in a separate container (n8n-runners, the n8nio/runners
+# image), not inside n8n: n8n's broker hands them tasks over the `n8n-runners`
+# network, authenticated with N8N_RUNNERS_AUTH_TOKEN. That network is internal,
+# so code in a Code node cannot reach the internet or the other containers. The
+# two images must be the same version; Renovate updates them together.
+#
 # No mail is set up, so there is no "forgot password". To reset the owner, from
 # the stack folder:
 #   docker exec -u node n8n n8n user-management:reset
@@ -38,7 +44,7 @@ services:
       N8N_PROTOCOL: https
       N8N_PORT: '5678'
       # Webhook URLs shown in the editor and sent to third parties.
-      WEBHOOK_URL: https://n8n.coster.ch/
+      N8N_WEBHOOK_URL: https://n8n.coster.ch/
       # Traefik is the one proxy in front, so n8n takes the client address
       # from X-Forwarded-For (rate limiting, logs).
       N8N_PROXY_HOPS: '1'
@@ -54,6 +60,14 @@ services:
       N8N_DIAGNOSTICS_ENABLED: 'false'
       N8N_VERSION_NOTIFICATIONS_ENABLED: 'false' # Renovate does this
       N8N_LOG_LEVEL: warn
+      # Task runners in their own container (n8n-runners below). The broker
+      # (port 5679) listens on all interfaces so the runners can connect.
+      # Traefik does not route it, but other containers on `servers` can reach
+      # it, so it only accepts runners that present N8N_RUNNERS_AUTH_TOKEN.
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?}
+      N8N_NATIVE_PYTHON_RUNNER: 'true'
     env_file:
       - ./.env
     healthcheck:
@@ -68,6 +82,7 @@ services:
       start_period: 2m
     networks:
       servers:
+      n8n-runners:
     labels:
       traefik.enable: 'true'
       traefik.http.routers.n8n.rule: Host(`n8n.coster.ch`)
@@ -75,7 +90,45 @@ services:
       traefik.http.services.n8n.loadbalancer.server.port: '5678'
     stop_grace_period: 30s
 
+  # Runs JavaScript and Python from Code nodes, for n8n above.
+  n8n-runners:
+    container_name: n8n-runners
+    image: n8nio/runners:3.6.8@sha256:3f488271af6a37565b7d67a25636fd8141e61b25a57a5dd073fa6e35092cdc8b
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?}
+      N8N_RUNNERS_LAUNCHER_LOG_LEVEL: warn
+    env_file:
+      - ./.env
+    depends_on:
+      - n8n
+    # The launcher's own health check server.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-q',
+          '-O',
+          '/dev/null',
+          'http://127.0.0.1:5680/healthz'
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      n8n-runners:
+
 networks:
   servers:
     name: servers
     external: true
+  # n8n and its task runners only. Internal: no route out of the host.
+  n8n-runners:
+    internal: true
