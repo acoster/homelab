@@ -1,0 +1,140 @@
+name: infra
+
+services:
+  # Reads Traefik's access log and sshd's journal. Bans are enforced by the
+  # nftables firewall bouncer on the host (not in Docker, not in this repo),
+  # which talks to the LAPI published on localhost below; see docs/restore.md.
+  # Same setup as cloudy's infra stack.
+  crowdsec:
+    container_name: crowdsec
+    image: crowdsecurity/crowdsec:v1.8.3-debian@sha256:311288f1ae7dd825de9cbcdd7c5ad2174b85c3caefc88d19202f693d74d6f5dc
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - '127.0.0.1:8989:8080'
+    volumes:
+      # The hub (config/hub) is re-downloaded from COLLECTIONS at start-up, and
+      # data/ only holds the database and GeoIP files; the backup skips both.
+      - ${DOCKER_DATA_DIR}/crowdsec/config:/etc/crowdsec
+      - ${DOCKER_DATA_DIR}/crowdsec/data:/var/lib/crowdsec/data
+      - ./crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
+      - ${DOCKER_DATA_DIR}/traefik-logs:/var/log/traefik:ro
+      # journalctl needs the host's journal (persistent under /var/log/journal,
+      # volatile under /run/log/journal) and its machine id.
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+    environment:
+      COLLECTIONS: 'crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/sshd'
+      # Console enrollment is optional: with ENROLL_KEY empty, CrowdSec runs
+      # without it. Set it with `sops hosts/wolke/infra/secrets.enc.env`.
+      ENROLL_KEY: ${ENROLL_KEY:-}
+      ENROLL_INSTANCE_NAME: ${ENROLL_INSTANCE_NAME}
+    env_file:
+      - ./.env
+    labels:
+      traefik.enable: 'false'
+
+  # The only container with the Docker socket. Traefik is internet-facing, so it
+  # talks to this filter instead: it may list/inspect containers and watch
+  # events (GET only), and nothing else. A `:ro` socket mount would not stop
+  # a process from creating containers through the API.
+  socket-proxy:
+    container_name: 'socket-proxy'
+    image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    restart: unless-stopped
+    privileged: true # upstream's recommendation; needed to connect to the socket under SELinux/AppArmor
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      CONTAINERS: '1'
+      # EVENTS, PING and VERSION are on by default; POST and everything else is off.
+      # HAProxy logs every request at the default `info` level, and traefik/kop poll
+      # the API constantly, which floods the host's syslog. Keep warnings and up.
+      LOG_LEVEL: warning
+    networks:
+      socket-proxy:
+
+  traefik:
+    container_name: 'traefik'
+    image: traefik:v3.8.3@sha256:06107e29a84b949f5c194b49407c5d09370ebc7e43d4fb1ae2b4652231cf7fb7
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE # :80 and :443
+    ports:
+      - '80:80/tcp'
+      - '80:80/udp'
+      - '443:443/tcp'
+      - '443:443/udp'
+    depends_on:
+      - socket-proxy
+    volumes:
+      # A directory, not a file: a missing file bind-mounts as a directory, and an
+      # existing one is usually 0644; Traefik disables the resolver in both cases.
+      # Traefik creates acme.json here itself, with mode 0600.
+      # Traefik runs with cap_drop: ALL, so root in the container cannot bypass
+      # file permissions: this directory and acme.json must be owned by root
+      # (0:0). Otherwise the resolver is skipped with "permission denied".
+      - ${DOCKER_DATA_DIR}/traefik:/letsencrypt
+      # The access log, read by the crowdsec service above.
+      # Rotated by hosts/wolke/logrotate/traefik.
+      - ${DOCKER_DATA_DIR}/traefik-logs:/logs
+    env_file:
+      - ./.env
+    networks:
+      servers:
+      socket-proxy:
+    # Traefik's own log stays on stdout; keep it bounded.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+    command:
+      # Global configuration
+      - '--global.checknewversion=false'
+      - '--global.sendanonymoususage=false'
+      # Traefik's log goes to stdout (`docker logs traefik`). The access log
+      # goes to a file, which the crowdsec service reads (crowdsecurity/traefik
+      # parses the common format).
+      - '--log.level=INFO'
+      - '--log.format=common'
+      - '--accesslog=true'
+      - '--accesslog.format=common'
+      - '--accesslog.filepath=/logs/access.log'
+
+      # Entrypoints & automatic HTTP -> HTTPS redirect
+      - '--entrypoints.web.address=:80'
+      - '--entrypoints.web.http.redirections.entrypoint.to=https'
+      - '--entrypoints.web.http.redirections.entrypoint.scheme=https'
+      - '--entrypoints.https.address=:443'
+
+      # Every router on https gets its own certificate for the names in its
+      # Host() rule. No wildcard: only a handful of hostnames live here.
+      - '--entrypoints.https.http.tls.certresolver=letsencrypt'
+
+      # HTTP-01 on :80. Traefik's challenge router outranks the redirect above.
+      # Each hostname must resolve to this VPS before its router appears.
+      - '--certificatesresolvers.letsencrypt.acme.email=alex@coster.ch'
+      - '--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json'
+      - '--certificatesresolvers.letsencrypt.acme.keytype=EC384'
+      - '--certificatesresolvers.letsencrypt.acme.httpchallenge=true'
+      - '--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web'
+
+      # Docker Provider
+      - '--providers.docker=true'
+      - '--providers.docker.endpoint=tcp://socket-proxy:2375'
+      - '--providers.docker.exposedbydefault=false'
+
+networks:
+  servers:
+    name: servers
+    external: true
+  socket-proxy:
+    name: socket-proxy
+    internal: true

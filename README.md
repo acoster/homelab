@@ -19,7 +19,7 @@ I should know better. That is not a defence.
 | `framboesa` | Another Raspberry Pi | Second DNS, so that one Pi dying is merely an annoyance, and NetBox              |
 | `datengrab` | A Synology NAS       | Media, paperless, and everything that needs more disk than sense                 |
 | `cloudy`    | A VPS                | VPN exit node, GoToSocial so the family can post from somewhere else, and Monica |
-| `wolke`     | Another VPS          | Stuff                                                                            |
+| `wolke`     | Another VPS          | n8n, so that robots can do the chores the other robots keep creating             |
 
 Every host runs [doco-cd](https://github.com/kimdre/doco-cd), which polls `main`
 every 5 minutes and deploys whatever it finds. That is GitOps: I push a typo

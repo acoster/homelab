@@ -1,0 +1,81 @@
+name: n8n
+
+# n8n (workflow automation) at n8n.coster.ch, behind wolke's Traefik and
+# CrowdSec (hosts/wolke/infra).
+#
+# n8n's own login protects the editor: single sign-on (OIDC/SAML) is an
+# Enterprise feature, so there is no Authentik in front. The owner account is
+# created on the first visit, so open the site as soon as the first deploy is
+# up. Webhooks (/webhook/..., /form/...) are public by design; give each one
+# its own authentication in the workflow (header auth, basic auth or JWT).
+#
+# SQLite rather than Postgres: one user does not need a database server. The
+# database and the encryption key's config file live in the data directory.
+# N8N_ENCRYPTION_KEY encrypts every stored credential: losing it makes them
+# unreadable, so it is in secrets.enc.env and not only in the data directory.
+#
+# Before the first deploy, the data directory must exist and belong to the
+# image's user (node, uid 1000); Docker would otherwise create it root-owned:
+#   sudo install -d -o 1000 -g 1000 /var/lib/docker-data/n8n
+#
+# No mail is set up, so there is no "forgot password". To reset the owner, from
+# the stack folder:
+#   docker exec -u node n8n n8n user-management:reset
+#   sops exec-env secrets.enc.env 'docker compose restart n8n'
+
+services:
+  n8n:
+    x-auth: app # own login; webhooks authenticate per workflow
+    container_name: n8n
+    image: n8nio/n8n:3.6.8@sha256:e58f2e66fe8f22ddc13445a3eb7bdbb9417e68fb24565fd680b1db87767ede04
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${DOCKER_DATA_DIR}/n8n:/home/node/.n8n
+    environment:
+      N8N_HOST: n8n.coster.ch
+      N8N_PROTOCOL: https
+      N8N_PORT: '5678'
+      # Webhook URLs shown in the editor and sent to third parties.
+      WEBHOOK_URL: https://n8n.coster.ch/
+      # Traefik is the one proxy in front, so n8n takes the client address
+      # from X-Forwarded-For (rate limiting, logs).
+      N8N_PROXY_HOPS: '1'
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?}
+      GENERIC_TIMEZONE: ${TZ}
+      DB_TYPE: sqlite
+      DB_SQLITE_POOL_SIZE: '2'
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: 'true'
+      # Keep a month of execution history, then prune it, so the database
+      # does not grow without bound.
+      EXECUTIONS_DATA_PRUNE: 'true'
+      EXECUTIONS_DATA_MAX_AGE: '720'
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_VERSION_NOTIFICATIONS_ENABLED: 'false' # Renovate does this
+      N8N_LOG_LEVEL: warn
+    env_file:
+      - ./.env
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5678/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 2m
+    networks:
+      servers:
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.n8n.rule: Host(`n8n.coster.ch`)
+      traefik.http.routers.n8n.entrypoints: https
+      traefik.http.services.n8n.loadbalancer.server.port: '5678'
+    stop_grace_period: 30s
+
+networks:
+  servers:
+    name: servers
+    external: true
