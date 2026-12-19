@@ -49,6 +49,12 @@
       "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
     },
     {
+      "description": "n8n and its task runners must run the same version, so they update in one branch",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["n8nio/n8n", "n8nio/runners"],
+      "groupName": "n8n"
+    },
+    {
       "description": "Automerge digest updates once CI passes",
       "matchUpdateTypes": ["digest"],
       "schedule": ["at any time"],
