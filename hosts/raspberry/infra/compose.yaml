@@ -142,8 +142,10 @@ services:
     ports:
       - '127.0.0.1:8989:8080'
     volumes:
-      - /opt/crowdsec-db:/var/lib/crowdsec/data
-      - /opt/crowdsec:/etc/crowdsec
+      # The hub (config/hub) is re-downloaded from COLLECTIONS at start-up, and
+      # data/ only holds the database and GeoIP files; the backup skips both.
+      - ${DOCKER_DATA_DIR}/crowdsec/config:/etc/crowdsec
+      - ${DOCKER_DATA_DIR}/crowdsec/data:/var/lib/crowdsec/data
       - ./crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
       - /var/log:/run/log:ro
       # journalctl needs the host's volatile journal and machine id; the
