@@ -1,8 +1,9 @@
 version: 2
 
-# rsync.net (rsyncnet:wolke-backup) comes later, once the account is set up.
-# Its restic password is already in secrets.enc.env.
 backends:
+  rsyncnet:
+    type: sftp
+    path: "rsyncnet:wolke-backup"
   hetzner:
     type: sftp
     path: "hetzner:wolke-backup"
@@ -12,6 +13,7 @@ locations:
     from:
       - /backup_source
     to:
+      - rsyncnet
       - hetzner
     hooks:
       before:
