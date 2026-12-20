@@ -256,8 +256,8 @@ Services with their own backups, not covered by the dumps above:
 
 ## 7. Not backed up (and what to do instead)
 
-- **CrowdSec database:** regenerates. The config is backed up (`/opt/crowdsec`
-  on raspberry, `crowdsec/config` under `$DOCKER_DATA_DIR` on cloudy); the
+- **CrowdSec database:** regenerates. The config is backed up
+  (`crowdsec/config` under `$DOCKER_DATA_DIR`, on raspberry and cloudy); the
   `hub/` folder is re-downloaded at startup.
 - **CrowdSec firewall bouncer (raspberry):** bans are enforced by
   `crowdsec-firewall-bouncer-iptables`, installed on the host (not in Docker, not in

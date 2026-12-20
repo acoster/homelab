@@ -58,8 +58,10 @@ locations:
           - "**/miniflux-db/**"
           - "**/redis_cache/**"
 
-          # Ignore the crowdsec hub (re-downloaded from COLLECTIONS at startup)
-          - "/backup_source/host/opt/crowdsec/hub/**"
+          # CrowdSec: the hub is re-downloaded from COLLECTIONS at start-up, and
+          # data/ is the database and GeoIP files, which regenerate
+          - "/backup_source/bind_mounts/crowdsec/config/hub/**"
+          - "/backup_source/bind_mounts/crowdsec/data/**"
 
           # Ignore stats
           - "**/technitium/stats/**"
