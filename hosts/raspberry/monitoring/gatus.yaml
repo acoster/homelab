@@ -140,6 +140,14 @@ endpoints:
     conditions:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts: *alert
+  - name: cert-n8n-coster-ch
+    group: certificates
+    # wolke, like cloudy, issues one certificate per hostname (HTTP challenge).
+    url: https://n8n.coster.ch/healthz/readiness
+    interval: 1h
+    conditions:
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts: *alert
 
   # cloudy (VPS)
   - name: gotosocial
@@ -151,6 +159,16 @@ endpoints:
     group: cloudy
     url: https://monica.coster.ch/up
     conditions: *http-healthy
+    alerts: *alert
+
+  # wolke (VPS)
+  - name: n8n
+    group: wolke
+    # Readiness, not liveness: it also fails when n8n can't reach its database.
+    url: https://n8n.coster.ch/healthz/readiness
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == ok"
     alerts: *alert
 
   # 3D printing services/devices
