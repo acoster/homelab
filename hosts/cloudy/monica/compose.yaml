@@ -10,8 +10,10 @@ name: monica
 # skips *.sqlite), and the rest of storage/ goes to restic as is.
 #
 # Before the first deploy, the data directory must exist and belong to the
-# image's user (uid 1000); Docker would otherwise create it root-owned:
-#   sudo install -d -o 1000 -g 1000 /var/lib/docker-data/monica/storage
+# image's user, www-data (uid 33); Docker would otherwise create it root-owned.
+# Images before December 2026 ran as uid 1000: a folder from then needs
+# `chown -R 33:33`, or startup fails with "attempt to write a readonly database".
+#   sudo install -d -o 33 -g 33 /var/lib/docker-data/monica/storage
 #
 # Registration is closed. To create the first account, open it for one start
 # from the stack folder, sign up, then start it again without the override (the

@@ -217,7 +217,7 @@ set the owner from the table below, then start the container. These are the owne
 | bricktracker                                | `0:0`           |
 | gyroidvault                                 | `0:0`           |
 | grafana                                     | `1000:1000`     |
-| monica (the whole `monica/storage/` folder) | `1000:1000`     |
+| monica (the whole `monica/storage/` folder) | `33:33`         |
 | n8n (the whole `n8n/` folder)               | `1000:1000`     |
 | paperless-gpt                               | `10001:10001`   |
 | jellyfin                                    | `297536:297536` |
