@@ -5,6 +5,10 @@
 # Bash reads a sourced file whole before running it, so resetting the repo
 # while this file is in use is safe.
 
+# cron runs jobs with PATH=/usr/bin:/bin, which misses tools installed in
+# /usr/local/bin (sops on raspberry), so the backup failed at its last step.
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
+
 REPO_DIR=${REPO_DIR:-/opt/homelab}
 AUTORESTIC_DIR="${REPO_DIR}/hosts/${HOMELAB_HOST:?set HOMELAB_HOST before sourcing}/autorestic"
 
