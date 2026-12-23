@@ -13,6 +13,7 @@ services:
       service: doco-cd
     # Polling only for now: no published port or Traefik router for the webhook.
     environment:
+      APPRISE_NOTIFY_TITLE_TEMPLATE: '[wolke] {{ .DefaultTitle }}'
       POLL_CONFIG: |
         - url: https://github.com/acoster/homelab.git
           reference: main

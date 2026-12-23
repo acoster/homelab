@@ -14,6 +14,7 @@ services:
       service: doco-cd
     # Polling only: no Traefik router or published port for the webhook.
     environment:
+      APPRISE_NOTIFY_TITLE_TEMPLATE: '[raspberry] {{ .DefaultTitle }}'
       POLL_CONFIG: |
         - url: https://github.com/acoster/homelab.git
           reference: main
