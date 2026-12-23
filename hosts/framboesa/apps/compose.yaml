@@ -4,7 +4,7 @@ services:
   bytestash:
     x-auth: oidc
     container_name: bytestash
-    image: ghcr.io/jordan-dalby/bytestash:1.6.2@sha256:86d5726ef9a417775cc05120eed04c36915cbc41aea83c5799fc6b8d3ad77db5
+    image: ghcr.io/jordan-dalby/bytestash:1.6.3@sha256:2eaa8009da4a308273dc73c3e61e92430b406d7c4eee8182ce1a8ca345d4fab0
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -36,7 +36,7 @@ services:
 
   homebridge:
     container_name: homebridge
-    image: homebridge/homebridge:2026-12-19@sha256:55efcde3ecd2252dcc6ca677290ff13127e0030d783fa7e9f5d73dcfe9dfd51f
+    image: homebridge/homebridge:2026-12-22@sha256:3d3a8e879f5ac59800b666a779b24ce5f1fb7cf3a1b418175907a25aaf50bf62
     restart: unless-stopped
     volumes:
       - ${DOCKER_DATA_DIR}/homebridge/:/homebridge/
