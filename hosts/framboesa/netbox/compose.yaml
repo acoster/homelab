@@ -35,7 +35,7 @@ services:
   netbox:
     x-auth: oidc
     container_name: netbox
-    image: netboxcommunity/netbox:v4.7.7@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43
+    image: netboxcommunity/netbox:v4.7.8@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -81,7 +81,7 @@ services:
 
   netbox-worker:
     container_name: netbox-worker
-    image: netboxcommunity/netbox:v4.7.7@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43
+    image: netboxcommunity/netbox:v4.7.8@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716
     restart: unless-stopped
     user: 'netbox:root'
     depends_on:
@@ -113,7 +113,7 @@ services:
   # 999. Hand them over before NetBox starts; this exits straight away.
   netbox-init:
     container_name: netbox-init
-    image: netboxcommunity/netbox:v4.7.7@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43
+    image: netboxcommunity/netbox:v4.7.8@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716
     restart: 'no'
     user: '0:0'
     entrypoint:
