@@ -4,7 +4,7 @@ services:
   bambuddy:
     x-auth: oidc
     container_name: bambuddy
-    image: ghcr.io/maziggy/bambuddy:1.4.1b1-arm64@sha256:ecf4ff6bc0e8df91fce5d0890e7d203a0b7c3f9efb981d35cc82012735873d8a
+    image: ghcr.io/maziggy/bambuddy:1.4.1@sha256:79f9cfe93d415667831db623df78a6f7fc38d40c1658efee10137b54c024584d
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -124,7 +124,7 @@ services:
   miniflux:
     x-auth: oidc
     container_name: miniflux
-    image: miniflux/miniflux:2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
+    image: miniflux/miniflux:2.3.7@sha256:7dee4a95e5b8a954f95568d5ac9dac4571e7ff41a4432cbe9d59d5f8e4b0a58a
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
