@@ -43,3 +43,7 @@ env_files:
   - .env
   - secrets.enc.env
 webhook_filter: ^refs/heads/main$
+# Migrations can make NetBox slow to start after an upgrade. doco-cd waits this
+# long (seconds, default 180) for healthy services. Keep it above the netbox
+# healthcheck's start_period (10m), as netbox-worker only starts after it.
+timeout: 900
