@@ -23,7 +23,7 @@ name: monica
 #   sops exec-env secrets.enc.env 'docker compose up -d monica'
 
 x-monica: &monica
-  image: ghcr.io/monicahq/monica:main-apache@sha256:11b38c1751b26cb1c61ac2844dbdc4af0e8a7c82264acb48869cc66cd2a85de1
+  image: ghcr.io/monicahq/monica:main-apache@sha256:e00d95f1a8c18186bf3082294699c1c4e57efa959e13f4276d50c868b794facb
   restart: unless-stopped
   init: true
   volumes:
