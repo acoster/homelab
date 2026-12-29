@@ -53,7 +53,7 @@ services:
   gyroidvault:
     x-auth: oidc
     container_name: gyroidvault
-    image: ghcr.io/teecodedev/gyroidvault:v2.5.0@sha256:0c29f6a06247201ffb9e71ef8b108aa725e17a8759fccb97a9101a7e86f7c3ee
+    image: ghcr.io/teecodedev/gyroidvault:v2.6.1@sha256:f035c4f20e60e0d1842791199845b178fec8d1214882001fd32c91d287fe4473
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
