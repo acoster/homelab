@@ -17,6 +17,9 @@
   [entryPoints.http.http.redirections.entryPoint]
     to = "https"
     scheme = "https"
+    # Lowest priority, so a router on this entrypoint can answer plain HTTP
+    # itself (go-short in traefik-rules/go.yaml). Without it the redirect wins.
+    priority = 1
 
 [entryPoints.https]
   address = ":443"

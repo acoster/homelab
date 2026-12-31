@@ -1,0 +1,20 @@
+http:
+  routers:
+    # Typing go/foobar at home: the search domain turns "go" into
+    # go.home.coster.ch (an A record for raspberry in Technitium). No public CA
+    # issues a certificate for "go", so this is plain HTTP, and it only sends
+    # the browser on to the short link at https://go.coster.ch (Shlink, on
+    # framboesa).
+    go-short:
+      rule: Host(`go`) || Host(`go.home.coster.ch`)
+      entryPoints:
+        - http
+      middlewares:
+        - go-to-shlink
+      service: noop@internal
+
+  middlewares:
+    go-to-shlink:
+      redirectRegex:
+        regex: ^https?://[^/]+/?(.*)$
+        replacement: https://go.coster.ch/${1}
