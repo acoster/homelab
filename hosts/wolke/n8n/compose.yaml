@@ -33,7 +33,7 @@ services:
   n8n:
     x-auth: app # own login; webhooks authenticate per workflow
     container_name: n8n
-    image: n8nio/n8n:3.8.2@sha256:8a9a8078a143bbd0ef31110b55d3cd4c3733fab5b475e18c36bca11b29974278
+    image: n8nio/n8n:3.8.5@sha256:68e7eb2fa5957c179c9b5f75afa0c9b83e5f94e96d295df4ee22191af916b176
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -96,7 +96,7 @@ services:
   # Runs JavaScript and Python from Code nodes, for n8n above.
   n8n-runners:
     container_name: n8n-runners
-    image: n8nio/runners:3.8.2@sha256:74e458147924b05a106cdb1071e8c302c237ed00ce5dc6e346ef12a058141c33
+    image: n8nio/runners:3.8.5@sha256:b11c8f0c01afe0dbb4dc98c301ce9a04b6018f174cb63b7a9a4d26df60a5e9b6
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
