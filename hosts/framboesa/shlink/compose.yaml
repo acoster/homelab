@@ -38,6 +38,9 @@ services:
       TRUSTED_PROXIES: 192.168.1.212
       # No GeoLite licence key: visits are counted without locations.
       SKIP_INITIAL_GEOLITE_DOWNLOAD: 'true'
+      # Don't record visits to slugs that don't exist: on a public hostname
+      # they are almost all scanners (go.coster.ch is in the CT logs).
+      TRACK_ORPHAN_VISITS: 'false'
       WEB_WORKER_NUM: '2'
       TASK_WORKER_NUM: '2'
       DB_DRIVER: postgres
