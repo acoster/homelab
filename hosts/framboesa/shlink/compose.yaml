@@ -41,6 +41,10 @@ services:
       # Don't record visits to slugs that don't exist: on a public hostname
       # they are almost all scanners (go.coster.ch is in the CT logs).
       TRACK_ORPHAN_VISITS: 'false'
+      # Scanners probing for phishing kits get what they deserve. Invalid covers
+      # one-segment paths (/foo), regular 404 the rest (/js/twint_ch.js).
+      DEFAULT_INVALID_SHORT_URL_REDIRECT: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+      DEFAULT_REGULAR_404_REDIRECT: https://www.youtube.com/watch?v=dQw4w9WgXcQ
       WEB_WORKER_NUM: '2'
       TASK_WORKER_NUM: '2'
       DB_DRIVER: postgres
