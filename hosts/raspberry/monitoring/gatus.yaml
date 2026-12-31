@@ -148,6 +148,15 @@ endpoints:
     conditions:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts: *alert
+  - name: cert-go-coster-ch
+    group: certificates
+    # Shlink on framboesa: its own certificate on raspberry (DNS challenge),
+    # outside the *.h.coster.ch wildcard.
+    url: https://go.coster.ch/robots.txt
+    interval: 1h
+    conditions:
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts: *alert
 
   # cloudy (VPS)
   - name: gotosocial
@@ -287,6 +296,14 @@ endpoints:
     group: other
     url: http://192.168.1.39:8001/login/
     conditions: *http-healthy
+    alerts: *alert
+  - name: shlink
+    group: other
+    # Health also checks the database connection.
+    url: http://192.168.1.39:8082/rest/health
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == pass"
     alerts: *alert
   - name: homebox
     group: other

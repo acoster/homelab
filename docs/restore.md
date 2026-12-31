@@ -8,7 +8,7 @@ Written from the repo and the current setup, and tested in a restore drill
 | Host      | Role                                                                                                                                     |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | raspberry | Edge and main dev host: Traefik, Authentik, CrowdSec, Technitium (DNS), Redis, apps, monitoring, doco-cd                                 |
-| framboesa | Second DNS, bytestash, homebridge, netbox, retroassembly, spoolman, bambu-connect, Gatus                                                 |
+| framboesa | Second DNS, bytestash, homebridge, netbox, shlink (go.coster.ch), retroassembly, spoolman, bambu-connect, Gatus                          |
 | datengrab | Synology NAS (DSM): media stack, paperless, bricktracker, gyroidvault, kop                                                               |
 | cloudy    | VPN exit node, GoToSocial (m.coster.ch; SQLite and media in `gotosocial/storage`, backed up by autorestic) and Monica (monica.coster.ch) |
 | wolke     | n8n (n8n.coster.ch; SQLite in `$DOCKER_DATA_DIR/n8n`, backed up by autorestic) behind its own Traefik and CrowdSec                       |
@@ -195,6 +195,7 @@ before every backup. Stop the service, restore, then start it.
 | homebox                          | `homebox.bak` (raspberry)          | copy to `homebox/homebox.db`                                                                     |
 | grafana                          | `grafana.bak` (raspberry)          | copy to `grafana-data/grafana.db`, owner `1000:1000`                                             |
 | netbox                           | `netbox.sql` (framboesa)           | same with `netbox-db`, user and database `netbox`                                                |
+| shlink                           | `shlink.sql` (framboesa)           | same with `shlink-db`, user and database `shlink`                                                |
 | bytestash                        | `bytestash.bak` (framboesa)        | copy to `bytestash/snippets.db`                                                                  |
 | retroassembly                    | `retroassembly.bak` (framboesa)    | copy to `retroassembly/retroassembly.sqlite`                                                     |
 | monica                           | `monica.bak` (cloudy)              | copy to `monica/storage/database.sqlite`                                                         |

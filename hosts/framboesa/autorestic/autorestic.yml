@@ -52,6 +52,7 @@ locations:
           - "*.pyc"
           - ".git"
 
-          # Ignore live database files (netbox.sql is the backup)
+          # Ignore live database files (netbox.sql and shlink.sql are the backups)
           - "**/netbox-psql/**"
+          - "**/shlink-psql/**"
           - "**/netbox-redis/**"

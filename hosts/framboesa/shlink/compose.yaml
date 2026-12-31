@@ -1,0 +1,118 @@
+name: shlink
+
+# Shlink, a link shortener. Short links and the Shlink REST API live at
+# go.coster.ch: redirects are public by design, and the API needs an API key.
+# Links are managed in the web client at shlink.h.coster.ch, behind authentik,
+# which calls the API at go.coster.ch from the browser (Shlink allows CORS).
+#
+# go.coster.ch is outside the *.h.coster.ch wildcard, so its router asks the
+# gcl resolver for its own certificate (DNS challenge, like the wildcard). Its
+# DNS record is a CNAME to h.coster.ch in Cloudflare (DNS only, not proxied).
+#
+# The admin API key is created on first start from SHLINK_API_KEY; changing it
+# later does nothing (`docker exec shlink shlink api-key:generate` makes more).
+
+services:
+  shlink:
+    x-auth: api-key # redirects are public by design; /rest needs the API key
+    container_name: shlink
+    image: shlinkio/shlink:5.2.1@sha256:541d6ac3d3465e82588b716a48b3aa0d43ae5fec7c8b01ec78e8b185bef651f1
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      shlink-db:
+        condition: service_healthy
+    ports:
+      - '${HOST_IP:?}:8082:8080'
+    environment:
+      DEFAULT_DOMAIN: go.coster.ch
+      IS_HTTPS_ENABLED: 'true'
+      INITIAL_API_KEY: ${SHLINK_API_KEY}
+      # Longer than the default 5, so short links are not easy to guess.
+      DEFAULT_SHORT_CODES_LENGTH: '8'
+      TIMEZONE: ${TZ}
+      # Requests arrive from raspberry's Traefik (through traefik-kop).
+      TRUSTED_PROXIES: 192.168.1.212
+      # No GeoLite licence key: visits are counted without locations.
+      SKIP_INITIAL_GEOLITE_DOWNLOAD: 'true'
+      WEB_WORKER_NUM: '2'
+      TASK_WORKER_NUM: '2'
+      DB_DRIVER: postgres
+      DB_HOST: shlink-db
+      DB_NAME: shlink
+      DB_USER: shlink
+      DB_PASSWORD: ${SHLINK_DB_PASSWORD}
+    env_file:
+      - ./.env
+    networks:
+      internal:
+      public:
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.shlink-go.rule: Host(`go.coster.ch`)
+      traefik.http.routers.shlink-go.entrypoints: https
+      traefik.http.routers.shlink-go.service: shlink-svc
+      traefik.http.routers.shlink-go.tls.certresolver: gcl
+      traefik.http.routers.shlink-go.tls.domains[0].main: go.coster.ch
+      traefik.http.services.shlink-svc.loadbalancer.server.port: '8082'
+
+  shlink-web:
+    container_name: shlink-web
+    image: shlinkio/shlink-web-client:4.9.1@sha256:732c291bcc099d6ff51038bcfba374be87494fa2916683a44d3135ea57cbe935
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - '${HOST_IP:?}:8083:8080'
+    # Served to the browser in servers.json, so only behind authentik or on the LAN.
+    environment:
+      SHLINK_SERVER_NAME: go.coster.ch
+      SHLINK_SERVER_URL: https://go.coster.ch
+      SHLINK_SERVER_API_KEY: ${SHLINK_API_KEY}
+    env_file:
+      - ./.env
+    networks:
+      public:
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.shlink-web.rule: Host(`shlink.${DOMAIN}`)
+      traefik.http.routers.shlink-web.entrypoints: https
+      traefik.http.routers.shlink-web.service: shlink-web-svc
+      traefik.http.routers.shlink-web.middlewares: middlewares-authentik@file
+      traefik.http.routers.shlink-web-local.rule: Host(`shlink.${DOMAIN}`) && ClientIP(`192.168.1.0/24`) && !ClientIP(`192.168.1.1`)
+      traefik.http.routers.shlink-web-local.entrypoints: https
+      traefik.http.routers.shlink-web-local.service: shlink-web-svc
+      traefik.http.services.shlink-web-svc.loadbalancer.server.port: '8083'
+
+  shlink-db:
+    container_name: shlink-db
+    image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    restart: unless-stopped
+    volumes:
+      - ${DOCKER_DATA_DIR}/shlink-psql:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: shlink
+      POSTGRES_DB: shlink
+      POSTGRES_PASSWORD: ${SHLINK_DB_PASSWORD}
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 20s
+      test:
+        - CMD-SHELL
+        - pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}
+      timeout: 5s
+    env_file:
+      - ./.env
+    networks:
+      internal:
+
+networks:
+  internal:
+    internal: true
+  public:
+    name: public
+    external: true
