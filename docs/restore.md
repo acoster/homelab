@@ -66,13 +66,13 @@ Everything else depends on these. Check that you have an offline copy of each.
 
 ## 3. Where the backups are
 
-| Host      | Repositories                                                  | Nightly run (crontab or DSM)           |
-| --------- | ------------------------------------------------------------- | -------------------------------------- |
-| framboesa | `rsyncnet:framboesa-backup`, `datengrab:pi_backups/framboesa` | 02:00                                  |
-| raspberry | `rsyncnet:raspberry-backup`, `datengrab:pi_backups/raspberry` | 03:00                                  |
-| datengrab | `rsyncnet:datengrab-backup`, `hetzner:datengrab-backup`       | 05:01                                  |
-| cloudy    | `rsyncnet:cloudy-backup`, `hetzner:cloudy-backup`             | 04:13                                  |
-| wolke     | `hetzner:wolke-backup` (rsync.net to follow)                  | 04:43                                  |
+| Host      | Repositories                                                  | Nightly run (crontab or DSM) |
+| --------- | ------------------------------------------------------------- | ---------------------------- |
+| framboesa | `rsyncnet:framboesa-backup`, `datengrab:pi_backups/framboesa` | 02:00                        |
+| raspberry | `rsyncnet:raspberry-backup`, `datengrab:pi_backups/raspberry` | 03:00                        |
+| datengrab | `rsyncnet:datengrab-backup`, `hetzner:datengrab-backup`       | 05:01                        |
+| cloudy    | `rsyncnet:cloudy-backup`, `hetzner:cloudy-backup`             | 04:13                        |
+| wolke     | `hetzner:wolke-backup` (rsync.net to follow)                  | 04:43                        |
 
 Retention: 7 daily, 4 weekly, 6 monthly. Each run first exports database dumps
 (section 6), then runs autorestic. Weekly `check.sh` runs verify repository
