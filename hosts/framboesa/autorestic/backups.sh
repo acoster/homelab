@@ -18,4 +18,4 @@ dpkg --get-selections > "${OUTPUT_DIR}/installed_packages.txt"
 sqlite_backup "${DOCKER_DATA_DIR}/bytestash/snippets.db" bytestash.bak
 sqlite_backup "${DOCKER_DATA_DIR}/retroassembly/retroassembly.sqlite" retroassembly.bak
 
-run_autorestic -v --ci cron
+run_autorestic -v --ci backup -a

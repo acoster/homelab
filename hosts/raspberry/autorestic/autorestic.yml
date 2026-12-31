@@ -21,10 +21,8 @@ locations:
         - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}/start"'
       success:
         - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}"'
-      failure:
-        - sh -c 'curl -fsS -m 10 --retry 3 "${HC_PING_URL}/fail"'
+      # Failures are pinged by run_autorestic (common/autorestic/lib.sh), with the output.
     forget: prune
-    cron: "0 3 * * *"
     options:
       forget:
         keep-daily: 7

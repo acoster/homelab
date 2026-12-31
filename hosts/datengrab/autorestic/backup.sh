@@ -36,4 +36,4 @@ echo "Exporting paperless DB"
 ) > "${OUTPUT_DIR}/paperless.sql"
 
 echo "Running autorestic"
-run_autorestic --ci cron
+run_autorestic --ci backup -a

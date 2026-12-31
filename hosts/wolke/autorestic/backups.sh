@@ -15,4 +15,4 @@ sqlite_backup "${DOCKER_DATA_DIR}/n8n/database.sqlite" n8n.bak
 
 dpkg --get-selections > "${OUTPUT_DIR}/installed_packages.txt"
 
-run_autorestic --ci cron
+run_autorestic --ci backup -a

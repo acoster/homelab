@@ -53,7 +53,7 @@ never out of date.
 
 Backups use restic, driven by autorestic, and go to two places so that one
 mistake is not enough. They report to healthchecks.io, which is how I find out
-they have stopped.
+they have stopped. A failure ping carries the end of the autorestic output.
 
 A backup you have never restored is a hope. The restore drill has now been run,
 it worked, and I am as surprised as you are. The runbook is in

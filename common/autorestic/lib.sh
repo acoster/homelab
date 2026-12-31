@@ -51,13 +51,38 @@ ensure_lock_file() {
 }
 
 # Runs autorestic in this host's autorestic container with the given
-# arguments, for example `run_autorestic --ci cron`.
+# arguments, for example `run_autorestic --ci backup -a`. If it fails, sends the
+# end of its output to healthchecks.io with the failure ping, and returns its
+# exit code. (The start and success pings are hooks in autorestic.yml.)
+#
+# Use `backup -a`, not `cron`: autorestic's cron command ignores backup errors
+# and exits 0. Needs `set -o pipefail`, which the calling scripts set.
 run_autorestic() {
+  local log status=0
   ensure_lock_file
+  log=$(mktemp)
   (
     cd "${AUTORESTIC_DIR}" || exit
     sops exec-env secrets.enc.env \
       "docker compose run --rm -T --name autorestic-cron autorestic autorestic $*"
+  ) 2>&1 | tee "${log}" || status=$?
+  if ((status != 0)); then
+    ping_failure "${log}" || echo "WARNING: healthchecks.io failure ping failed" >&2
+  fi
+  rm -f "${log}"
+  return "${status}"
+}
+
+# Pings HC_PING_URL's /fail with the last 10 kB of the given file as the body.
+ping_failure() {
+  (
+    cd "${AUTORESTIC_DIR}" || exit
+    export FAILURE_LOG="$1"
+    # shellcheck disable=SC2016 # expanded by the shell sops starts
+    sops exec-env secrets.enc.env '
+      tail -c 10000 "${FAILURE_LOG}" |
+        curl -fsS -m 10 --retry 3 --data-binary @- "${HC_PING_URL:?}/fail" > /dev/null
+    '
   )
 }
 
