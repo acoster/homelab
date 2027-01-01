@@ -201,7 +201,7 @@ services:
   transmission:
     <<: *media-service
     container_name: transmission
-    image: lscr.io/linuxserver/transmission:4.1.5@sha256:1e4550fd5a2ad828a77b80f7ebdebf1d28d1b442f6047a9dd4c307e4a3666a2a
+    image: lscr.io/linuxserver/transmission:4.1.5@sha256:53e08c2847a9208e8b94c554d92c115b1b4f0c72a74918b980ed8e6b1471ed62
     ports:
       - '${HOST_IP:?}:9091:9091'
       - '${HOST_IP:?}:51413:51413/tcp'
