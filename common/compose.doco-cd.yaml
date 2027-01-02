@@ -12,7 +12,7 @@ name: common-doco-cd
 services:
   apprise:
     container_name: apprise
-    image: caronc/apprise:2.4.0@sha256:f45f635d939ec647b5f99a410020ee8fc17eea122290137072d3b5825af0703f
+    image: caronc/apprise:2.5.0@sha256:de8e106786d77012dd8369b4647a4863ce6a0c28ebba2d8663425f7004898e33
     restart: unless-stopped
     environment:
       TZ: ${TZ}
@@ -30,7 +30,7 @@ services:
 
   doco-cd:
     container_name: doco-cd
-    image: ghcr.io/kimdre/doco-cd:0.145.1@sha256:33a8660fdc6670fcbdb101020d80b4a852b0ee86febc0ba9bba2ba0dcfd21173
+    image: ghcr.io/kimdre/doco-cd:0.147.0@sha256:ca76d797dc1d34e9d174caa1e425623baad5e09413dd74031352e98236043ee8
     restart: unless-stopped
     depends_on:
       apprise:
